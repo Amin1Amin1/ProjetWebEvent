@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Promotions{% endblock %}
+{% block admin_page_title %}Promotions{% endblock %}
+{% block admin_page_subtitle %}Pilotage des reductions appliquees aux evenements{% endblock %}
+
+{% block body %}
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <div class="admin-kicker">Offres</div>
+                <h2 class="admin-card-title">Promotions actives</h2>
+            </div>
+            <div class="admin-action-bar">
+                <span class="admin-pill success">{{ promotions|length }} promotions</span>
+                <a href="{{ path('admin_promotion_new') }}" class="admin-btn-primary">Creer une promotion</a>
+            </div>
+        </div>
+        <div class="admin-card-body border-bottom">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label" for="promotion-search">Recherche</label>
+                    <input id="promotion-search" class="form-control" type="search" name="q" value="{{ filters.q }}" placeholder="Nom de l'evenement">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="promotion-event">Evenement</label>
+                    <select id="promotion-event" class="form-select" name="event">
+                        <option value="">Tous les evenements</option>
+                        {% for event in events %}
+                            <option value="{{ event.id }}" {% if filters.event == event.id %}selected{% endif %}>{{ event.titre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="promotion-status">Statut</label>
+                    <select id="promotion-status" class="form-select" name="status">
+                        <option value="">Tous</option>
+                        <option value="active" {% if filters.status == 'active' %}selected{% endif %}>Actives</option>
+                        <option value="upcoming" {% if filters.status == 'upcoming' %}selected{% endif %}>A venir</option>
+                        <option value="expired" {% if filters.status == 'expired' %}selected{% endif %}>Expirees</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex gap-2 flex-wrap">
+                    <button class="admin-btn-primary" type="submit">Filtrer</button>
+                    <a class="admin-btn-secondary" href="{{ path('admin_promotion_index') }}">Reinitialiser</a>
+                </div>
+            </form>
+        </div>
+        {% if promotions is not empty %}
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Evenement</th>
+                            <th>Reduction</th>
+                            <th>Statut</th>
+                            <th>Debut</th>
+                            <th>Fin</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for promotion in promotions %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ promotion.evenement.titre }}</div>
+                                    <div class="admin-table-muted">Promotion #{{ promotion.id }}</div>
+                                </td>
+                                <td><span class="admin-pill success">-{{ promotion.reductionPourcentage }}%</span></td>
+                                <td>
+                                    {% if promotion.isActiveNow %}
+                                        <span class="admin-pill success">Active</span>
+                                    {% elseif promotion.dateDebut > date() %}
+                                        <span class="admin-pill">A venir</span>
+                                    {% else %}
+                                        <span class="admin-pill danger">Expiree</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ promotion.dateDebut ? promotion.dateDebut|date('d/m/Y') : '-' }}</td>
+                                <td>{{ promotion.dateFin ? promotion.dateFin|date('d/m/Y') : '-' }}</td>
+                                <td>
+                                    <div class="admin-action-bar">
+                                        <a class="admin-btn-secondary" href="{{ path('admin_promotion_show', {id: promotion.id}) }}">Voir</a>
+                                        <a class="admin-btn-primary" href="{{ path('admin_promotion_edit', {id: promotion.id}) }}">Modifier</a>
+                                        <form method="post" action="{{ path('admin_promotion_delete', {id: promotion.id}) }}" onsubmit="return confirm('Supprimer cette promotion ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_promotion_' ~ promotion.id) }}">
+                                            <button class="admin-btn-danger" type="submit">Supprimer</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="admin-empty">Aucune promotion active ou enregistree.</div>
+        {% endif %}
+    </div>
+{% endblock %}

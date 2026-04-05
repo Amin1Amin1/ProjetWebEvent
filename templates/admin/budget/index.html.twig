@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Budget{% endblock %}
+
+{% block body %}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="surface-card p-4">
+                <h1 class="h3 mb-3">Suivi budgétaire de {{ event.titre }}</h1>
+                <div class="row g-3">
+                    <div class="col-md-6"><div class="stat-pill">Budget {{ overview.budgetPrevisionnel is not null ? overview.budgetPrevisionnel|number_format(2, ',', ' ') ~ ' €' : 'N/A' }}</div></div>
+                    <div class="col-md-6"><div class="stat-pill">Dépenses {{ overview.depensesReelles|number_format(2, ',', ' ') }} €</div></div>
+                    <div class="col-md-6"><div class="stat-pill">Revenus {{ overview.revenusReels|number_format(2, ',', ' ') }} €</div></div>
+                    <div class="col-md-6"><div class="stat-pill">Restant {{ overview.restant is not null ? overview.restant|number_format(2, ',', ' ') ~ ' €' : 'N/A' }}</div></div>
+                    <div class="col-md-6"><div class="stat-pill">Marge {{ overview.marge is not null ? overview.marge|number_format(2, ',', ' ') ~ ' €' : 'N/A' }}</div></div>
+                    <div class="col-md-6"><div class="stat-pill">Consommation {{ overview.tauxConsommation is not null ? overview.tauxConsommation ~ '%' : 'N/A' }}</div></div>
+                </div>
+                <div class="alert mt-4 {{ overview.alerteDepassement ? 'alert-danger' : 'alert-info' }}">{{ overview.statut }}</div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="surface-card p-4">
+                <h2 class="h4 mb-3">Ajouter une dépense</h2>
+                {{ form_start(form) }}
+                    {{ form_widget(form) }}
+                    <button class="btn btn-primary mt-3">Ajouter</button>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ detail.event.titre }}{% endblock %}
+
+{% block body %}
+    {% set event = detail.event %}
+    <div class="hero-panel p-4 p-lg-5 mb-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+            <div>
+                <p class="mb-2">{{ event.categorie }} - {{ event.dateEvenement|date('d/m/Y') }} a {{ event.heure|date('H:i') }}</p>
+                <h1 class="display-6 mb-2">{{ event.titre }}</h1>
+                <p class="mb-0">{{ event.description }}</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-content-start">
+                <a class="btn btn-light" href="{{ path('admin_event_edit', {id: event.id}) }}">Modifier</a>
+                <a class="btn btn-outline-light" href="{{ path('admin_event_index') }}">Retour a la liste</a>
+                <a class="btn btn-outline-light" href="{{ path('front_home') }}">Accueil site</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <div class="surface-card overflow-hidden">
+                {% set fallback_image = '/uploads/events/placeholder-event.svg' %}
+                {% set image_value = event.image %}
+                {% set image_url = fallback_image %}
+                {% if image_value %}
+                    {% if image_value starts with 'http://' or image_value starts with 'https://' %}
+                        {% set image_url = image_value %}
+                    {% elseif image_value starts with 'event_photos/' %}
+                        {% set image_url = '/' ~ image_value %}
+                    {% elseif '\\' not in image_value and ':' not in image_value %}
+                        {% set image_url = '/uploads/events/' ~ image_value %}
+                    {% endif %}
+                {% endif %}
+                <img src="{{ image_url }}" class="w-100" style="height:320px; object-fit:cover;" alt="{{ event.titre }}" onerror="this.onerror=null;this.src='{{ fallback_image }}';">
+            </div>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="surface-card p-3 h-100"><div class="small text-muted">Prix</div><div class="fs-4 fw-bold">{{ event.prix|number_format(2, ',', ' ') }} EUR</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="surface-card p-3 h-100"><div class="small text-muted">Capacite (implicite)</div><div class="fs-4 fw-bold">{{ detail.capacity }}</div><div class="small text-muted mt-1">planning + vendus</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="surface-card p-3 h-100"><div class="small text-muted">Places planning</div><div class="fs-4 fw-bold">{{ detail.remaining }}</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="surface-card p-3 h-100"><div class="small text-muted">Tickets vendus</div><div class="fs-4 fw-bold">{{ detail.checkin_stats.totalTicketsReserves }}</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="surface-card p-3 h-100"><div class="small text-muted">Remplissage</div><div class="fs-4 fw-bold">{{ detail.fill_rate }}%</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="surface-card p-3 h-100"><div class="small text-muted">Check-in</div><div class="fs-5 fw-bold">{{ detail.checkin_stats.totalTicketsEntres }} entre(s)</div><div class="small text-muted">{{ detail.checkin_stats.totalTicketsRestants }} a faire entrer</div></div></div>
+        <div class="col-6 col-md-4 col-lg-2"><div class="surface-card p-3 h-100"><div class="small text-muted">Marge</div><div class="fs-5 fw-bold">{{ detail.budget.marge is not null ? detail.budget.marge|number_format(2, ',', ' ') ~ ' EUR' : 'N/A' }}</div></div></div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="surface-card p-4 h-100">
+                <h2 class="h4 mb-3">Planning / sessions</h2>
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <a class="btn btn-dark" href="{{ path('admin_planning_new', {event: event.id}) }}">Ajouter une session</a>
+                    <a class="btn btn-outline-dark" href="{{ path('admin_planning_index', {event: event.id}) }}">Liste des sessions (filtre)</a>
+                </div>
+                {% for session in event.planningEvents %}
+                    <div class="border rounded-4 p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+                            <div>
+                                <strong>{{ session.dateSession|date('d/m/Y') }}</strong>
+                                <span class="badge text-bg-dark ms-2">{{ session.etat }}</span>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a class="btn btn-sm btn-outline-dark" href="{{ path('admin_planning_edit', {id: session.id}) }}">Modifier</a>
+                                <form method="post" action="{{ path('admin_planning_delete', {id: session.id}) }}" onsubmit="return confirm('Supprimer cette session ?');" class="d-inline">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_planning_' ~ session.id) }}">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">Supprimer</button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="text-muted">{{ session.heureDebut|date('H:i') }} - {{ session.heureFin|date('H:i') }}</div>
+                        {% set sk = session.dateSession ? session.dateSession|date('Y-m-d') : '' %}
+                        {% set br = sk and detail.session_breakdown[sk] is defined ? detail.session_breakdown[sk] : null %}
+                        <div>{{ session.placesRestantes }} places restantes au planning (cette session)</div>
+                        {% if br %}
+                            <div class="small text-muted mt-1">Jour <strong>{{ session.dateSession|date('d/m/Y') }}</strong> : {{ br.sold_for_date }} billet(s) vendu(s) pour cette date, {{ br.planning_remaining }} place(s) restantes (planning, jour), capacite implicite {{ br.implied_capacity }}.</div>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">Aucune session configuree.</p>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="surface-card p-4 mb-4">
+                <h2 class="h4 mb-3">Promotions</h2>
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <a class="btn btn-dark" href="{{ path('admin_promotion_new', {event: event.id}) }}">Ajouter une promotion</a>
+                    <a class="btn btn-outline-dark" href="{{ path('admin_promotion_index', {event: event.id}) }}">Gerer les promotions</a>
+                </div>
+                {% for promotion in event.promotions %}
+                    <div class="d-flex justify-content-between align-items-center border rounded-4 p-3 mb-2">
+                        <div>
+                            <div class="fw-semibold">{{ promotion.reductionPourcentage }}% - {{ promotion.dateDebut|date('d/m') }} -> {{ promotion.dateFin|date('d/m') }}</div>
+                            <div class="small text-muted">
+                                {% if promotion.isActiveNow %}
+                                    Active actuellement
+                                {% elseif promotion.dateDebut > date() %}
+                                    Demarre prochainement
+                                {% else %}
+                                    Campagne terminee
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-sm btn-outline-dark" href="{{ path('admin_promotion_show', {id: promotion.id}) }}">Voir</a>
+                            <a class="btn btn-sm btn-dark" href="{{ path('admin_promotion_edit', {id: promotion.id}) }}">Modifier</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="text-muted">Aucune promotion.</p>
+                {% endfor %}
+            </div>
+            <div class="surface-card p-4 mb-4">
+                <h2 class="h4 mb-3">Reservations</h2>
+                <p class="text-muted mb-0">Les reservations ne sont pas disponibles avec la structure actuelle de la base.</p>
+            </div>
+            <div class="surface-card p-4">
+                <h2 class="h4 mb-3">Recommandations rapides</h2>
+                {% for recommendation in recommendations %}
+                    <div class="border rounded-4 p-3 mb-2">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ recommendation.title }}</strong>
+                            <span class="badge text-bg-{{ recommendation.priority.value == 'HIGH' ? 'danger' : (recommendation.priority.value == 'MEDIUM' ? 'warning' : 'secondary') }}">{{ recommendation.priority.value }}</span>
+                        </div>
+                        <p class="small text-muted mb-0">{{ recommendation.description }}</p>
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Aucune recommandation disponible pour cette base actuellement.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

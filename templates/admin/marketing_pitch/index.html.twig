@@ -1,0 +1,243 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pitch marketing IA{% endblock %}
+{% block admin_page_title %}Pitch marketing IA{% endblock %}
+{% block admin_page_subtitle %}Brouillon à partir du catalogue — contrôle éditorial avant diffusion{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .admin-pitch-page .admin-pitch-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+            gap: 1.75rem;
+            align-items: stretch;
+        }
+        @media (max-width: 991.98px) {
+            .admin-pitch-page .admin-pitch-grid { grid-template-columns: 1fr; }
+        }
+        .admin-pitch-page .admin-card { overflow: hidden; }
+        .admin-pitch-page .admin-card-body { padding: 1.5rem 1.65rem 1.65rem; }
+        .admin-pitch-page .admin-pitch-form .form-label {
+            font-size: .8rem;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: #a4a8c4 !important;
+            margin-bottom: .4rem;
+        }
+        .admin-pitch-page .admin-pitch-form .form-control,
+        .admin-pitch-page .admin-pitch-form .form-select {
+            border-radius: .9rem;
+            border-color: rgba(255,255,255,.1) !important;
+        }
+        .admin-pitch-page .admin-pitch-form .mb-3 { margin-bottom: 1.15rem !important; }
+        .admin-pitch-page .admin-pitch-submit-wrap {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--admin-border);
+        }
+        .admin-pitch-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .75rem;
+            margin-bottom: 1.15rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,.06);
+        }
+        .admin-pitch-toolbar .admin-pitch-spacer { flex: 1; min-width: .5rem; }
+        .admin-pitch-doc-wrap {
+            border-radius: 1.15rem;
+            border: 1px solid rgba(255,255,255,.1);
+            background: linear-gradient(155deg, #16161f 0%, #0e0e16 55%, #12121a 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.06),
+                0 18px 48px rgba(0,0,0,.35);
+            overflow: hidden;
+        }
+        .admin-pitch-doc {
+            padding: 1.65rem 1.85rem 1.85rem;
+            max-height: min(68vh, 580px);
+            overflow: auto;
+            color: #e8eaf4;
+            font-size: .97rem;
+            line-height: 1.65;
+            letter-spacing: .01em;
+        }
+        .admin-pitch-doc::-webkit-scrollbar { width: 8px; }
+        .admin-pitch-doc::-webkit-scrollbar-thumb {
+            background: rgba(255,79,139,.4);
+            border-radius: 999px;
+        }
+        .admin-pitch-doc .admin-pitch-h3 {
+            font-size: 1.28rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -.03em;
+            line-height: 1.25;
+            margin: 0 0 .65rem;
+            padding-bottom: .75rem;
+            border-bottom: 1px solid rgba(255,79,139,.22);
+        }
+        .admin-pitch-doc .admin-pitch-h3:first-child { margin-top: 0; }
+        .admin-pitch-doc .admin-pitch-h4 {
+            font-size: .95rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            color: #b8bdd8;
+            margin: 1.35rem 0 .55rem;
+        }
+        .admin-pitch-doc .admin-pitch-h4:first-child { margin-top: 0; }
+        .admin-pitch-doc .admin-pitch-p {
+            margin: 0 0 .85rem;
+            color: #d8dbe8;
+        }
+        .admin-pitch-doc .admin-pitch-p:last-child { margin-bottom: 0; }
+        .admin-pitch-doc .admin-pitch-hr {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+            margin: 1.25rem 0;
+        }
+        .admin-pitch-doc .admin-pitch-row {
+            display: flex;
+            gap: .75rem;
+            align-items: flex-start;
+            margin: 0 0 .55rem;
+        }
+        .admin-pitch-doc .admin-pitch-row-dot {
+            flex-shrink: 0;
+            width: 6px;
+            height: 6px;
+            margin-top: .55rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff4f8b, #ff9b4b);
+            box-shadow: 0 0 10px rgba(255,79,139,.45);
+        }
+        .admin-pitch-doc .admin-pitch-row-body {
+            flex: 1;
+            color: #d8dbe8;
+            line-height: 1.55;
+        }
+        .admin-pitch-doc .admin-pitch-spacer { height: .5rem; }
+        .admin-pitch-doc strong { color: #fff; font-weight: 700; }
+        .admin-pitch-foot {
+            margin-top: .85rem;
+            font-size: .76rem;
+            color: #6f738f !important;
+            line-height: 1.4;
+        }
+        .admin-pitch-empty {
+            border: 1px dashed rgba(255,255,255,.12);
+            border-radius: 1.05rem;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            color: #8b90ab !important;
+            background: rgba(255,255,255,.02);
+        }
+        .admin-pitch-hint-banner {
+            font-size: .8rem;
+            line-height: 1.45;
+            color: #b8bcd4 !important;
+            background: rgba(74,168,255,.08);
+            border: 1px solid rgba(74,168,255,.15);
+            border-radius: .85rem;
+            padding: .65rem .9rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="admin-pitch-page">
+        <div class="admin-pitch-grid">
+            <div class="admin-card h-100">
+                <div class="admin-card-header">
+                    <div>
+                        <div class="admin-kicker">Paramètres</div>
+                        <h2 class="admin-card-title mb-0">Contexte rédactionnel</h2>
+                        <p class="admin-card-subtitle mb-0">Événement, ton et canal. Le texte reste sur cette page pour relecture et copie.</p>
+                    </div>
+                </div>
+                <div class="admin-card-body">
+                    {{ form_start(form, { attr: { class: 'admin-pitch-form' } }) }}
+                        {{ form_row(form.evenement) }}
+                        {{ form_row(form.ton) }}
+                        {{ form_row(form.canal) }}
+                        {{ form_row(form.consigne) }}
+                        <div class="admin-pitch-submit-wrap">
+                            <button type="submit" class="admin-btn-primary border-0">Générer le brouillon</button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+
+            <div class="admin-card h-100">
+                <div class="admin-card-header">
+                    <div>
+                        <div class="admin-kicker">Résultat</div>
+                        <h2 class="admin-card-title mb-0">Brouillon</h2>
+                        <p class="admin-card-subtitle mb-0">Relisez tarifs et disponibilités avant publication.</p>
+                    </div>
+                </div>
+                <div class="admin-card-body">
+                    {% if result %}
+                        <div class="admin-pitch-toolbar">
+                            {% if result.source == 'groq' %}
+                                <span class="admin-pill success">IA cloud (Groq)</span>
+                            {% elseif result.source == 'openai' %}
+                                <span class="admin-pill">IA cloud (OpenAI)</span>
+                            {% else %}
+                                <span class="admin-pill warning">Modèle local</span>
+                            {% endif %}
+                            <span class="admin-pitch-spacer"></span>
+                            <button type="button" class="admin-btn-secondary" id="js-copy-pitch">Copier le texte</button>
+                        </div>
+                        {% if result.hint %}
+                            <div class="admin-pitch-hint-banner">{{ result.hint }}</div>
+                        {% endif %}
+                        <div class="admin-pitch-doc-wrap">
+                            <div id="js-pitch-output" class="admin-pitch-doc" role="article" aria-label="Brouillon généré">{{ result.pitch_display|raw }}</div>
+                        </div>
+                        <textarea id="js-pitch-raw" class="visually-hidden" readonly aria-hidden="true" tabindex="-1">{{ result.pitch }}</textarea>
+                        <p class="admin-pitch-foot mb-0">Copie brute (Markdown) via le bouton — prête pour réseaux, newsletter ou CMS.</p>
+                    {% else %}
+                        <div class="admin-pitch-empty mb-0">
+                            Renseignez les paramètres à gauche puis validez pour afficher le brouillon ici.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if result %}
+    <script>
+        (function () {
+            var btn = document.getElementById('js-copy-pitch');
+            var raw = document.getElementById('js-pitch-raw');
+            if (!btn || !raw) return;
+            var label = btn.textContent;
+            btn.addEventListener('click', function () {
+                var t = raw.value || '';
+                if (!t.trim()) return;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(t).then(function () {
+                        btn.textContent = 'Copié !';
+                        setTimeout(function () { btn.textContent = label; }, 2000);
+                    });
+                } else {
+                    raw.classList.remove('visually-hidden');
+                    raw.style.position = 'fixed';
+                    raw.style.left = '-9999px';
+                    raw.select();
+                    try { document.execCommand('copy'); } catch (e) {}
+                    raw.classList.add('visually-hidden');
+                    btn.textContent = 'Copié !';
+                    setTimeout(function () { btn.textContent = label; }, 2000);
+                }
+            });
+        })();
+    </script>
+    {% endif %}
+{% endblock %}

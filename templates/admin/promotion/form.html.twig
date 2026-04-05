@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Formulaire promotion{% endblock %}
+{% block admin_page_title %}{{ promotion.id ? 'Modifier une promotion' : 'Creer une promotion' }}{% endblock %}
+{% block admin_page_subtitle %}Parametre les reductions et leur periode de validite{% endblock %}
+
+{% block body %}
+    <div class="admin-card" style="max-width: 860px; margin: 0 auto;">
+        <div class="admin-card-header">
+            <div>
+                <div class="admin-kicker">Promotion</div>
+                <h2 class="admin-card-title">{{ promotion.id ? 'Edition de la promotion' : 'Nouvelle promotion' }}</h2>
+            </div>
+        </div>
+        <div class="admin-card-body">
+            {{ form_start(form) }}
+                <div class="row g-3">
+                    <div class="col-12">{{ form_row(form.evenement) }}</div>
+                    <div class="col-md-4">{{ form_row(form.reductionPourcentage) }}</div>
+                    <div class="col-md-4">{{ form_row(form.dateDebut) }}</div>
+                    <div class="col-md-4">{{ form_row(form.dateFin) }}</div>
+                </div>
+                <div class="admin-action-bar mt-4">
+                    {{ form_widget(form.save, {attr: {class: 'admin-btn-primary'}}) }}
+                    <a href="{{ promotion.id ? path('admin_promotion_show', {id: promotion.id}) : path('admin_promotion_index') }}" class="admin-btn-secondary">Retour</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

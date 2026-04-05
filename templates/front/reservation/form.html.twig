@@ -1,0 +1,372 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Réservation — {{ event.titre }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .tm-res-wrap { max-width: 1120px; margin: 0 auto; }
+        .tm-res-page-head {
+            margin-bottom: 1.75rem;
+            text-align: center;
+        }
+        .tm-res-page-kicker {
+            display: inline-block;
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: #667085;
+            margin-bottom: .5rem;
+        }
+        .tm-res-page-title {
+            font-size: clamp(1.5rem, 3.5vw, 1.85rem);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: #fff;
+            text-shadow: 0 2px 24px rgba(0,0,0,.25);
+            margin: 0;
+        }
+        .tm-res-page-sub {
+            margin: .5rem 0 0;
+            font-size: .95rem;
+            color: rgba(255,255,255,.88);
+            max-width: 32rem;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+        }
+        .tm-res-step-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .28rem .65rem;
+            border-radius: 999px;
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            background: rgba(20, 54, 66, .08);
+            color: #143642;
+            border: 1px solid rgba(20, 54, 66, .12);
+            margin-bottom: .85rem;
+        }
+        .tm-res-event-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem .75rem;
+            align-items: center;
+            margin-bottom: 1.35rem;
+        }
+        .tm-res-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: .35rem .85rem;
+            border-radius: 999px;
+            font-size: .8rem;
+            font-weight: 700;
+            background: rgba(20, 54, 66, .07);
+            color: var(--tm-ink);
+            border: 1px solid rgba(20, 54, 66, .1);
+        }
+        .tm-res-pill strong { font-weight: 800; color: #143642; }
+        .tm-field-hint {
+            font-size: .8rem;
+            color: #8b939e;
+            margin-top: .4rem;
+            line-height: 1.45;
+        }
+        .tm-res-actions-hint {
+            font-size: .78rem;
+            color: #8b939e;
+            margin-top: .85rem;
+            line-height: 1.45;
+        }
+        .tm-preview-panel-head {
+            padding: 1.15rem 1.5rem;
+            background: linear-gradient(135deg, #143642 0%, #2b7a78 100%);
+            color: #fff;
+            border-radius: 1.15rem 1.15rem 0 0;
+            margin: 0;
+        }
+        .tm-preview-panel-body {
+            padding: 1.5rem;
+        }
+        .tm-preview-panel-head h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+        .tm-preview-panel-head p {
+            margin: .35rem 0 0;
+            font-size: .82rem;
+            opacity: .92;
+            font-weight: 500;
+        }
+        .tm-preview-section {
+            margin-bottom: 1.15rem;
+        }
+        .tm-preview-section:last-of-type { margin-bottom: .5rem; }
+        .tm-preview-section-title {
+            font-size: .65rem;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #8b939e;
+            margin: 0 0 .5rem;
+            padding-bottom: .35rem;
+            border-bottom: 1px solid rgba(29, 38, 48, .08);
+        }
+        .tm-preview-empty-pro {
+            padding: 1.5rem 1.5rem 2rem;
+            text-align: center;
+        }
+        .tm-empty-visual {
+            width: 4rem;
+            height: 4rem;
+            margin: 0 auto 1.25rem;
+            border-radius: 1.15rem;
+            background: linear-gradient(145deg, rgba(43, 122, 120, .15), rgba(255, 79, 139, .1));
+            border: 1px solid rgba(43, 122, 120, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2b7a78;
+        }
+        .tm-empty-visual svg { display: block; opacity: .9; }
+        .tm-empty-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--tm-ink);
+            margin: 0 0 .5rem;
+        }
+        .tm-empty-copy {
+            font-size: .9rem;
+            color: #667085;
+            line-height: 1.55;
+            max-width: 22rem;
+            margin: 0 auto 1.75rem;
+        }
+        .tm-empty-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: .75rem;
+            text-align: left;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        @media (max-width: 575.98px) {
+            .tm-empty-steps { grid-template-columns: 1fr; }
+        }
+        .tm-empty-step {
+            padding: .85rem 1rem;
+            border-radius: .9rem;
+            background: rgba(20, 54, 66, .04);
+            border: 1px solid rgba(29, 38, 48, .07);
+        }
+        .tm-empty-step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.65rem;
+            height: 1.65rem;
+            border-radius: 50%;
+            font-size: .75rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #143642, #2b7a78);
+            color: #fff;
+            margin-bottom: .45rem;
+        }
+        .tm-empty-step strong {
+            display: block;
+            font-size: .82rem;
+            color: var(--tm-ink);
+            margin-bottom: .2rem;
+        }
+        .tm-empty-step span {
+            font-size: .75rem;
+            color: #8b939e;
+            line-height: 1.4;
+        }
+        .tm-bonus-callout {
+            margin-top: 1rem;
+            padding: .9rem 1rem;
+            border-radius: .9rem;
+            background: rgba(34, 197, 94, .08);
+            border: 1px solid rgba(34, 197, 94, .22);
+            font-size: .82rem;
+            color: #166534;
+            line-height: 1.5;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+        <a class="front-pill-btn ghost" href="{{ path('front_home') }}">Accueil</a>
+        <a class="front-pill-btn ghost" href="{{ path('front_event_show', {id: event.id}) }}">Fiche événement</a>
+    </div>
+
+    <div class="tm-res-wrap">
+        <header class="tm-res-page-head">
+            <p class="tm-res-page-kicker">TravelMate · Billetterie</p>
+            <h1 class="tm-res-page-title">Finaliser votre réservation</h1>
+            <p class="tm-res-page-sub">Sélectionnez une date de session et le nombre de places. Le détail tarifaire et les disponibilités s’affichent après prévisualisation.</p>
+        </header>
+
+        <div class="row g-4 align-items-stretch tm-booking-page">
+            <div class="col-lg-5">
+                <div class="surface-card surface-card--glass p-4 p-lg-4 h-100 d-flex flex-column" style="border-radius:1.15rem;">
+                    <span class="tm-res-step-badge">Étape 1 · Votre sélection</span>
+                    <div class="tm-card-header" style="border-bottom:0;padding-bottom:0;margin-bottom:1rem;">
+                        <span class="tm-card-header-accent" aria-hidden="true"></span>
+                        <div>
+                            <h2 class="tm-card-title" style="font-size:1.5rem;">Réserver</h2>
+                            <p class="tm-card-sub">{{ event.titre }}</p>
+                        </div>
+                    </div>
+                    <div class="tm-res-event-meta">
+                        <span class="tm-res-pill">{{ event.categorie ?: 'Expérience' }}</span>
+                        <span class="tm-res-pill">À partir de <strong>{{ event.prix|number_format(2, ',', ' ') }}&nbsp;€</strong> / place</span>
+                    </div>
+                    {{ form_start(form, {'attr': {'class': 'tm-booking-form flex-grow-1 d-flex flex-column', 'novalidate': 'novalidate'}}) }}
+                        <div class="mb-3 flex-grow-0">
+                            {{ form_label(form.dateSessionChoisie, 'Date de session', {'label_attr': {'class': 'form-label tm-form-label'}}) }}
+                            {{ form_widget(form.dateSessionChoisie, {'attr': {'class': 'form-select'}}) }}
+                            {{ form_errors(form.dateSessionChoisie) }}
+                            <p class="tm-field-hint mb-0">Uniquement les créneaux encore ouverts à la réservation.</p>
+                        </div>
+                        <div class="mb-0 flex-grow-0">
+                            {{ form_label(form.quantite, 'Nombre de billets', {'label_attr': {'class': 'form-label tm-form-label'}}) }}
+                            {{ form_widget(form.quantite, {'attr': {'class': 'form-control', 'min': 1}}) }}
+                            {{ form_errors(form.quantite) }}
+                            <p class="tm-field-hint mb-0">Minimum 1 place. Les promotions actives seront appliquées automatiquement.</p>
+                        </div>
+                        <div class="tm-booking-actions mt-auto">
+                            <button type="submit" class="tm-btn-outline">Prévisualiser</button>
+                            <button type="submit" class="tm-btn-gradient" name="confirm_reservation" value="1">Confirmer et payer</button>
+                        </div>
+                        <p class="tm-res-actions-hint mb-0">Le bouton <strong>Confirmer</strong> n’est disponible qu’avec un récapitulatif valide (prévisualisez d’abord).</p>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+            <div class="col-lg-7">
+                {% if preview %}
+                    <div class="surface-card surface-card--glass h-100 d-flex flex-column overflow-hidden" style="border-radius:1.15rem;padding:0;">
+                        <div class="tm-preview-panel-head">
+                            <p class="tm-preview-kicker text-white mb-1" style="opacity:.85;letter-spacing:.18em;">Étape 2</p>
+                            <h2>Récapitulatif avant paiement</h2>
+                            <p>Vérifiez les montants et la disponibilité avant de confirmer.</p>
+                        </div>
+                        <div class="tm-preview-panel-body flex-grow-1 d-flex flex-column">
+
+                        <div class="tm-preview-section">
+                            <h3 class="tm-preview-section-title">Disponibilité</h3>
+                            <dl class="tm-preview-list">
+                                <div class="tm-preview-row">
+                                    <dt>Date choisie</dt>
+                                    <dd>{{ preview.session_date ? preview.session_date|date('d/m/Y') : '—' }}</dd>
+                                </div>
+                                <div class="tm-preview-row">
+                                    <dt>Places restantes (avant achat)</dt>
+                                    <dd>{{ preview.remaining_before }}</dd>
+                                </div>
+                                <div class="tm-preview-row">
+                                    <dt>Déjà vendues (cette date)</dt>
+                                    <dd>{{ preview.tickets_already_sold_session }}</dd>
+                                </div>
+                                <div class="tm-preview-row">
+                                    <dt>Capacité indicative (jour)</dt>
+                                    <dd>{{ preview.session_implied_capacity }}</dd>
+                                </div>
+                                <div class="tm-preview-row">
+                                    <dt>Quantité demandée</dt>
+                                    <dd>{{ preview.requested_quantity }}</dd>
+                                </div>
+                                <div class="tm-preview-row">
+                                    <dt>Places restantes après achat</dt>
+                                    <dd>{{ preview.remaining_after }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <div class="tm-preview-section">
+                            <h3 class="tm-preview-section-title">Tarification</h3>
+                            <dl class="tm-preview-list">
+                                <div class="tm-preview-row">
+                                    <dt>Prix catalogue / place</dt>
+                                    <dd>{{ preview.base_unit_price|number_format(2, ',', ' ') }}&nbsp;€</dd>
+                                </div>
+                                <div class="tm-preview-row tm-preview-row--promo">
+                                    <dt>Réduction promotionnelle</dt>
+                                    <dd>−{{ preview.discount }}&nbsp;%</dd>
+                                </div>
+                                {% if preview.promotion %}
+                                    <div class="tm-preview-row">
+                                        <dt>Période promotion</dt>
+                                        <dd>{{ preview.promotion.dateDebut|date('d/m/Y') }} → {{ preview.promotion.dateFin|date('d/m/Y') }}</dd>
+                                    </div>
+                                {% endif %}
+                                <div class="tm-preview-row">
+                                    <dt>Prix unitaire après promo</dt>
+                                    <dd>{{ preview.final_unit_price|number_format(2, ',', ' ') }}&nbsp;€</dd>
+                                </div>
+                            </dl>
+                        </div>
+
+                        <div class="tm-preview-section mb-0">
+                            <h3 class="tm-preview-section-title">Total</h3>
+                            <dl class="tm-preview-list">
+                                <div class="tm-preview-row tm-preview-row--highlight">
+                                    <dt>Total à payer</dt>
+                                    <dd>{{ preview.total|number_format(2, ',', ' ') }}&nbsp;€</dd>
+                                </div>
+                            </dl>
+                            {% if preview.total > 200 %}
+                                <div class="tm-bonus-callout mb-0">
+                                    <strong>Offre &gt; 200&nbsp;€</strong> — un second événement gratuit sera attribué <strong>automatiquement</strong> après confirmation (priorité aux offres T1, sinon autre créneau disponible).
+                                </div>
+                            {% endif %}
+                        </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="surface-card surface-card--glass h-100 d-flex flex-column overflow-hidden" style="border-radius:1.15rem;padding:0;">
+                        <div class="tm-preview-panel-head">
+                            <p class="tm-preview-kicker text-white mb-1" style="opacity:.85;">À venir</p>
+                            <h2 style="margin:0;font-size:1.05rem;font-weight:800;">Récapitulatif</h2>
+                            <p style="margin:.35rem 0 0;font-size:.82rem;opacity:.92;">Les chiffres s’affichent ici après prévisualisation.</p>
+                        </div>
+                        <div class="tm-preview-empty-pro flex-grow-1 d-flex flex-column justify-content-center px-3 px-md-4">
+                            <div class="tm-empty-visual" aria-hidden="true">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M9 12h6M9 16h4M8 4h8a2 2 0 012 2v14a2 2 0 01-2 2H8a2 2 0 01-2-2V6a2 2 0 012-2z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M10 4V3a1 1 0 011-1h2a1 1 0 011 1v1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h3 class="tm-empty-title">Préparez votre récapitulatif</h3>
+                            <p class="tm-empty-copy">Indiquez la date et le nombre de billets à gauche, puis lancez la prévisualisation pour voir prix, promotions et places restantes.</p>
+                            <div class="tm-empty-steps">
+                                <div class="tm-empty-step">
+                                    <span class="tm-empty-step-num">1</span>
+                                    <strong>Session & quantité</strong>
+                                    <span>Choisissez le créneau et le nombre de places.</span>
+                                </div>
+                                <div class="tm-empty-step">
+                                    <span class="tm-empty-step-num">2</span>
+                                    <strong>Prévisualiser</strong>
+                                    <span>Vérifiez tarifs et disponibilités ici.</span>
+                                </div>
+                                <div class="tm-empty-step">
+                                    <span class="tm-empty-step-num">3</span>
+                                    <strong>Confirmer</strong>
+                                    <span>Validez uniquement si tout vous convient.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

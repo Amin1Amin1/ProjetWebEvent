@@ -1,0 +1,333 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pricing dynamique{% endblock %}
+{% block admin_page_title %}Pricing dynamique{% endblock %}
+{% block admin_page_subtitle %}Signaux de remplissage, promotions et traction — recommandation chiffrée{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .admin-pricing-page .admin-pricing-top {
+            display: grid;
+            grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+            gap: 1.5rem;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 991.98px) {
+            .admin-pricing-page .admin-pricing-top { grid-template-columns: 1fr; }
+        }
+        .admin-pricing-page .admin-pricing-form .form-label {
+            font-size: .72rem;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #9aa0c0 !important;
+            margin-bottom: .45rem;
+        }
+        .admin-pricing-page .admin-pricing-form .form-select {
+            border-radius: .9rem;
+            border-color: rgba(255,255,255,.1) !important;
+            padding: .65rem 1rem;
+        }
+        .admin-pricing-page .admin-pricing-form .form-select:focus {
+            border-color: rgba(255,79,139,.45) !important;
+            box-shadow: 0 0 0 3px rgba(255,79,139,.12) !important;
+        }
+        .admin-pricing-page .admin-pricing-actions {
+            margin-top: 1.35rem;
+            padding-top: 1.2rem;
+            border-top: 1px solid var(--admin-border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: .75rem;
+            align-items: center;
+        }
+        .admin-pricing-page .admin-pricing-hint {
+            font-size: .82rem;
+            color: var(--admin-muted);
+            line-height: 1.45;
+            margin: 0;
+        }
+        .admin-pricing-page .admin-pricing-result-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        .admin-pricing-page .admin-pricing-result-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -.02em;
+        }
+        .admin-pricing-page .admin-pricing-result-sub {
+            margin: .35rem 0 0;
+            font-size: .84rem;
+            color: var(--admin-muted);
+        }
+        .admin-pricing-page .admin-pricing-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: .85rem;
+            margin-bottom: 1.25rem;
+        }
+        @media (min-width: 520px) {
+            .admin-pricing-page .admin-pricing-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+        .admin-pricing-page .admin-pricing-metric {
+            border-radius: 1rem;
+            padding: 1rem 1.1rem;
+            background: rgba(255,255,255,.03);
+            border: 1px solid rgba(255,255,255,.06);
+        }
+        .admin-pricing-page .admin-pricing-metric-label {
+            font-size: .68rem;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: #7c8097;
+            margin-bottom: .4rem;
+        }
+        .admin-pricing-page .admin-pricing-metric-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.1;
+        }
+        .admin-pricing-page .admin-pricing-metric-note {
+            font-size: .75rem;
+            color: var(--admin-muted);
+            margin-top: .25rem;
+        }
+        .admin-pricing-page .admin-pricing-delta {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            font-size: .88rem;
+            font-weight: 700;
+            margin-top: .35rem;
+        }
+        .admin-pricing-page .admin-pricing-delta--up { color: #77e4af; }
+        .admin-pricing-page .admin-pricing-delta--down { color: #ff9abb; }
+        .admin-pricing-page .admin-pricing-delta--flat { color: #8dc7ff; }
+        .admin-pricing-page .admin-pricing-reason {
+            border-radius: 1.1rem;
+            padding: 1.15rem 1.25rem;
+            background: linear-gradient(155deg, rgba(74,168,255,.08) 0%, rgba(255,79,139,.06) 100%);
+            border: 1px solid rgba(255,255,255,.08);
+            color: #d8dbe8;
+            font-size: .92rem;
+            line-height: 1.55;
+            margin-bottom: 1.25rem;
+        }
+        .admin-pricing-page .admin-pricing-empty {
+            border-radius: 1.2rem;
+            border: 1px dashed rgba(255,255,255,.12);
+            padding: 2rem 1.5rem;
+            text-align: center;
+            color: var(--admin-muted);
+        }
+        .admin-pricing-page .admin-pricing-empty strong { color: #c8cbe0; display: block; margin-bottom: .5rem; }
+        .admin-pricing-page .admin-catalog .admin-table tbody td { font-size: .88rem; }
+        .admin-pricing-page .admin-fill-bar {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.08);
+            overflow: hidden;
+            margin-top: .35rem;
+        }
+        .admin-pricing-page .admin-fill-bar > span {
+            display: block;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #4a8cff, #ff4f8b);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-pricing-page">
+    <div class="admin-pricing-top">
+        <div class="admin-card admin-card-soft">
+            <div class="admin-card-header">
+                <div>
+                    <div class="admin-kicker">Moteur</div>
+                    <h2 class="admin-card-title">Nouvelle analyse</h2>
+                    <p class="admin-card-subtitle mb-0">Un instantané est enregistré à chaque lancement (snapshots + recommandation).</p>
+                </div>
+            </div>
+            <div class="admin-card-body admin-pricing-form">
+                {{ form_start(form, { attr: { class: 'admin-pricing-form-inner' } }) }}
+                    {{ form_row(form.evenement) }}
+                    <div class="admin-pricing-actions">
+                        <button type="submit" class="admin-btn-primary border-0">Lancer l’analyse</button>
+                    </div>
+                {{ form_end(form) }}
+                <p class="admin-pricing-hint mt-3 mb-0">Critères pris en compte : taux de remplissage des sessions, jours avant l’événement, réservations sur 7 jours, présence d’une promotion active.</p>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <div>
+                    <div class="admin-kicker">Résultat</div>
+                    <h2 class="admin-card-title">Recommandation</h2>
+                    <p class="admin-card-subtitle mb-0">Synthèse et action sur le prix catalogue.</p>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                {% if recommendation %}
+                    {% set snap = recommendation.snapshot %}
+                    {% set cur = snap ? snap.currentPrice : 0 %}
+                    {% set rec = recommendation.recommendedPrice %}
+                    {% set delta = rec - cur %}
+                    {% set delta_pct = cur > 0 ? (delta / cur * 100) : 0 %}
+                    {% set status = recommendation.status %}
+                    {% set conf = recommendation.confidenceLevel %}
+
+                    <div class="admin-pricing-result-head">
+                        <div>
+                            <h3 class="admin-pricing-result-title">
+                                {% if snap and snap.evenement %}{{ snap.evenement.titre }}{% else %}Événement{% endif %}
+                            </h3>
+                            <p class="admin-pricing-result-sub">
+                                Analyse du {{ recommendation.createdAt|date('d/m/Y à H:i') }}
+                                {% if snap %} · {{ snap.recentReservations }} résa. (7 j){% endif %}
+                            </p>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            {% if status == 'OPTIMIZE_UP' %}
+                                <span class="admin-pill success">Hausse suggérée</span>
+                            {% elseif status == 'OPTIMIZE_DOWN' %}
+                                <span class="admin-pill danger">Baisse suggérée</span>
+                            {% else %}
+                                <span class="admin-pill">Maintenir le prix</span>
+                            {% endif %}
+                            {% if conf == 'HIGH' %}
+                                <span class="admin-pill success">Confiance élevée</span>
+                            {% elseif conf == 'LOW' %}
+                                <span class="admin-pill warning">Confiance faible</span>
+                            {% else %}
+                                <span class="admin-pill">Confiance moyenne</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="admin-pricing-metrics">
+                        <div class="admin-pricing-metric">
+                            <div class="admin-pricing-metric-label">Prix actuel</div>
+                            <div class="admin-pricing-metric-value">{{ cur|number_format(2, ',', ' ') }} €</div>
+                        </div>
+                        <div class="admin-pricing-metric">
+                            <div class="admin-pricing-metric-label">Prix recommandé</div>
+                            <div class="admin-pricing-metric-value">{{ rec|number_format(2, ',', ' ') }} €</div>
+                            {% if delta|abs > 0.001 %}
+                                <div class="admin-pricing-delta {% if delta > 0 %}admin-pricing-delta--up{% elseif delta < 0 %}admin-pricing-delta--down{% else %}admin-pricing-delta--flat{% endif %}">
+                                    {% if delta > 0 %}▲{% elseif delta < 0 %}▼{% else %}—{% endif %}
+                                    {{ delta|abs|number_format(2, ',', ' ') }} € ({{ delta_pct|number_format(1, ',', ' ') }} %)
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="admin-pricing-metric">
+                            <div class="admin-pricing-metric-label">Remplissage</div>
+                            <div class="admin-pricing-metric-value">{{ snap ? snap.fillRate|number_format(0, ',', ' ') : '—' }} %</div>
+                            {% if snap %}
+                                <div class="admin-fill-bar" aria-hidden="true"><span style="width: {{ min(100, snap.fillRate)|round }}%;"></span></div>
+                            {% endif %}
+                        </div>
+                        <div class="admin-pricing-metric">
+                            <div class="admin-pricing-metric-label">Impact estimé</div>
+                            <div class="admin-pricing-metric-value">{{ recommendation.estimatedRevenueImpact|number_format(2, ',', ' ') }} €</div>
+                            <div class="admin-pricing-metric-note">Ordre de grandeur sur la base des réservations récentes</div>
+                        </div>
+                    </div>
+
+                    {% if snap %}
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            {% if snap.hasActivePromotion() %}
+                                <span class="admin-pill warning">Promotion active</span>
+                            {% else %}
+                                <span class="admin-pill">Sans promo active</span>
+                            {% endif %}
+                            <span class="admin-pill">{{ snap.daysBeforeEvent }} j avant la date événement</span>
+                            <span class="admin-pill">{{ snap.remainingSeats }} places restantes (planning)</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="admin-pricing-reason">{{ recommendation.reasoning }}</div>
+
+                    {% if recommendation.appliedAt %}
+                        <p class="text-warning small mb-3">Déjà appliquée le {{ recommendation.appliedAt|date('d/m/Y H:i') }}.</p>
+                    {% else %}
+                        <form method="post" action="{{ path('admin_ops_pricing_apply', { id: recommendation.id }) }}" class="admin-action-bar">
+                            <input type="hidden" name="_token" value="{{ csrf_token('pricing_apply_' ~ recommendation.id) }}">
+                            <button type="submit" class="admin-btn-primary border-0">Appliquer le prix recommandé</button>
+                            {% if snap and snap.evenement %}
+                                <a class="admin-btn-secondary" href="{{ path('admin_event_show', { id: snap.evenement.id }) }}">Fiche événement</a>
+                            {% endif %}
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <div class="admin-pricing-empty">
+                        <strong>Aucune analyse sur cette session</strong>
+                        Choisis un événement à gauche puis lance l’analyse pour voir prix cible, niveau de confiance et justification.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card admin-catalog">
+        <div class="admin-card-header">
+            <div>
+                <h2 class="admin-card-title">Signaux catalogue</h2>
+                <p class="admin-card-subtitle mb-0">Vue synthétique avant analyse — lien direct pour pré-remplir le formulaire.</p>
+            </div>
+            <span class="admin-pill">{{ catalog_signals|length }} événement(s)</span>
+        </div>
+        <div class="table-responsive">
+            <table class="admin-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Événement</th>
+                        <th>Date</th>
+                        <th>Prix</th>
+                        <th>Remplissage</th>
+                        <th>J−</th>
+                        <th>Résa 7 j</th>
+                        <th>Promo</th>
+                        <th>Places</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in catalog_signals %}
+                        <tr>
+                            <td class="fw-semibold">{{ row.event.titre }}</td>
+                            <td class="admin-table-muted">{{ row.event.dateEvenement|date('d/m/Y') }}</td>
+                            <td>{{ row.prix|number_format(2, ',', ' ') }} €</td>
+                            <td style="min-width: 120px;">
+                                {{ row.fill_rate|number_format(0, ',', ' ') }} %
+                                <div class="admin-fill-bar" aria-hidden="true"><span style="width: {{ min(100, row.fill_rate)|round }}%;"></span></div>
+                            </td>
+                            <td>{{ row.jours_avant }}</td>
+                            <td>{{ row.resa_7j }}</td>
+                            <td>{% if row.promo_active %}<span class="admin-pill warning">Oui</span>{% else %}<span class="admin-pill">Non</span>{% endif %}</td>
+                            <td>{{ row.places_restantes }}</td>
+                            <td>
+                                <a class="admin-btn-secondary py-2 px-3" href="{{ path('admin_ops_pricing', { event: row.event.id }) }}">Analyser</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="9" class="admin-empty">Aucun événement dans le catalogue.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

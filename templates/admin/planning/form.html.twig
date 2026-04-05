@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Formulaire planning{% endblock %}
+{% block admin_page_title %}{{ planning.id ? 'Modifier une session' : 'Creer une session' }}{% endblock %}
+{% block admin_page_subtitle %}Planifie l'horaire et la capacite de chaque evenement{% endblock %}
+
+{% block body %}
+    <div class="admin-card" style="max-width: 860px; margin: 0 auto;">
+        <div class="admin-card-header">
+            <div>
+                <div class="admin-kicker">Planning</div>
+                <h2 class="admin-card-title">{{ planning.id ? 'Edition de la session' : 'Nouvelle session' }}</h2>
+            </div>
+        </div>
+        <div class="admin-card-body">
+            {{ form_start(form) }}
+                <div class="row g-3">
+                    <div class="col-12">{{ form_row(form.evenement) }}</div>
+                    <div class="col-md-4">{{ form_row(form.dateSession) }}</div>
+                    <div class="col-md-4">{{ form_row(form.heureDebut) }}</div>
+                    <div class="col-md-4">{{ form_row(form.heureFin) }}</div>
+                    <div class="col-md-4">{{ form_row(form.placesRestantes) }}</div>
+                    <div class="col-md-4">{{ form_row(form.etat) }}</div>
+                </div>
+                <div class="admin-action-bar mt-4">
+                    <button class="admin-btn-primary" type="submit">Enregistrer</button>
+                    {% if planning.evenement %}
+                        <a href="{{ path('admin_event_show', {id: planning.evenement.id}) }}" class="admin-btn-secondary">Fiche evenement</a>
+                    {% endif %}
+                    <a href="{{ path('admin_planning_index', planning.evenement ? {event: planning.evenement.id} : {}) }}" class="admin-btn-secondary">Liste des sessions</a>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

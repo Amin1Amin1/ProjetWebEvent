@@ -1,0 +1,496 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Événements — TravelMate{% endblock %}
+
+{% block stylesheets %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .front-events-page {
+            font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        }
+        .landing-hero {
+            min-height: min(72vh, 560px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            padding: 3rem 1.25rem 2.5rem;
+        }
+        .landing-hero-inner {
+            width: min(920px, 100%);
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .landing-hero-kicker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            max-width: 520px;
+            margin: 0 auto 1.5rem;
+            font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+            font-size: clamp(0.65rem, 1.2vw, 0.75rem);
+            font-weight: 500;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.78);
+        }
+        .landing-hero-kicker::before,
+        .landing-hero-kicker::after {
+            content: "";
+            flex: 1;
+            min-width: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.42);
+        }
+        .landing-title-stack {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            line-height: 1;
+        }
+        .landing-title-serif {
+            display: block;
+            font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+            font-size: clamp(2.35rem, 7.5vw, 4.75rem);
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.01em;
+            text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+        }
+        .landing-title-script {
+            display: block;
+            font-family: "Dancing Script", cursive;
+            font-size: clamp(1.95rem, 5.5vw, 3.25rem);
+            font-weight: 700;
+            font-style: italic;
+            color: #e25a66;
+            margin: 0.2rem 0 0.25rem;
+            line-height: 1.15;
+            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.28);
+        }
+        .landing-cta,
+        .landing-cta-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 180px;
+            padding: 1rem 1.6rem;
+            border-radius: 999px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9375rem;
+            letter-spacing: 0.01em;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .landing-cta {
+            color: #fff;
+            background: linear-gradient(135deg, #e84382 0%, #e85d4a 100%);
+            box-shadow: 0 12px 28px rgba(232, 67, 130, 0.28);
+        }
+        .landing-cta:hover {
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 14px 32px rgba(232, 67, 130, 0.36);
+        }
+        .landing-cta-secondary {
+            color: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            background: transparent;
+            backdrop-filter: none;
+        }
+        .landing-cta-secondary:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .events-section {
+            width: min(1140px, calc(100% - 2.5rem));
+            margin: 0 auto 4.5rem;
+        }
+        .events-panel {
+            padding: 0;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+        .events-panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 1rem 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .events-panel-kicker {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.75);
+            margin: 0 0 0.4rem;
+            text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+        }
+        .events-panel-title {
+            font-size: clamp(1.35rem, 2.8vw, 1.65rem);
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            color: #fff;
+            margin: 0;
+            line-height: 1.25;
+            text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+        }
+        .events-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.95);
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            backdrop-filter: none;
+            white-space: nowrap;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+        }
+        .events-toolbar {
+            margin-bottom: 1.75rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .events-toolbar-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 1rem 1.25rem;
+        }
+        .events-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            min-width: 0;
+        }
+        .events-field--grow {
+            flex: 1 1 240px;
+        }
+        .events-field--sm {
+            flex: 0 1 200px;
+        }
+        .events-field--md {
+            flex: 0 1 280px;
+        }
+        .events-field--rowactions {
+            flex: 0 1 auto;
+            justify-content: flex-end;
+        }
+        .events-field--rowactions .events-field-label {
+            visibility: hidden;
+        }
+        .events-field-label {
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.65);
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+        }
+        .events-input,
+        .events-select {
+            width: 100%;
+            height: 2.75rem;
+            padding: 0 0.9rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 0.65rem;
+            outline: none;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .events-input::placeholder {
+            color: rgba(255, 255, 255, 0.45);
+        }
+        .events-input:hover,
+        .events-select:hover {
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        .events-input:focus,
+        .events-select:focus {
+            border-color: rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .events-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ffffff' fill-opacity='0.75' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            padding-right: 2rem;
+        }
+        .events-select option {
+            color: #1a1d24;
+            background: #fff;
+        }
+        .events-toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem 1rem;
+        }
+        .events-btn-submit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 2.75rem;
+            padding: 0 1.35rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: #fff;
+            text-decoration: none;
+            border: none;
+            border-radius: 0.65rem;
+            cursor: pointer;
+            background: linear-gradient(135deg, #e84382 0%, #e85d4a 100%);
+            box-shadow: 0 8px 20px rgba(232, 67, 130, 0.28);
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .events-btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(232, 67, 130, 0.35);
+        }
+        .events-link-reset {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+        }
+        .events-link-reset:hover {
+            color: #fff;
+        }
+        .events-results-hint {
+            margin-top: 0.75rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+            text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+        }
+        .events-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.75rem;
+        }
+        .event-card-glass {
+            overflow: hidden;
+            border-radius: 1.125rem;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: none;
+            transition: border-color 0.2s ease;
+        }
+        .event-card-glass:hover {
+            border-color: rgba(255, 255, 255, 0.45);
+            box-shadow: none;
+        }
+        .event-card-glass img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            vertical-align: middle;
+        }
+        .event-card-body {
+            padding: 1.25rem 1.35rem 1.35rem;
+            background: transparent;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+        }
+        .event-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            color: #fff;
+            text-shadow: 0 1px 14px rgba(0, 0, 0, 0.75);
+        }
+        .event-card-top strong {
+            font-weight: 600;
+            font-size: 0.9375rem;
+            letter-spacing: 0.02em;
+            color: rgba(255, 255, 255, 0.98);
+            text-shadow: 0 1px 14px rgba(0, 0, 0, 0.75);
+        }
+        .event-card-title {
+            color: #fff;
+            font-size: 1.125rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            line-height: 1.35;
+            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+        }
+        .event-card-text {
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 0.875rem;
+            line-height: 1.55;
+            margin-bottom: 1.1rem;
+            text-shadow: 0 1px 12px rgba(0, 0, 0, 0.75);
+        }
+        .event-card-actions {
+            display: flex;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+        .event-card-actions a {
+            text-decoration: none;
+        }
+        .event-card-actions .landing-cta,
+        .event-card-actions .landing-cta-secondary {
+            min-width: auto;
+            padding: 0.55rem 1.1rem;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            border-radius: 999px;
+        }
+        .event-card-actions .landing-cta {
+            box-shadow: 0 8px 18px rgba(232, 67, 130, 0.22);
+        }
+        .event-category {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.28rem 0.65rem;
+            border-radius: 6px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 0.6875rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+        }
+        @media (max-width: 991.98px) {
+            .events-grid { grid-template-columns: 1fr; }
+            .events-panel-head { align-items: flex-start; flex-direction: column; }
+            .events-toolbar-actions { width: 100%; }
+            .events-btn-submit { flex: 1 1 auto; }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="front-events-page">
+    <section class="landing-hero">
+        <div class="landing-hero-inner">
+            <p class="landing-hero-kicker">{% if filters_active %}{% if events|length == 0 %}Aucun résultat{% elseif events|length == 1 %}1 résultat{% else %}{{ events|length }} résultats{% endif %}{% elseif events|length == 0 %}Catalogue en cours de mise à jour{% elseif events|length == 1 %}1 événement vous attend{% else %}{{ events|length }} événements vous attendent{% endif %}</p>
+            <h1 class="landing-title-stack">
+                <span class="landing-title-serif">Réservez</span>
+                <span class="landing-title-script">votre</span>
+                <span class="landing-title-serif">événement</span>
+            </h1>
+        </div>
+    </section>
+
+    <section class="events-section" id="event-list">
+        <div class="events-panel">
+            <header class="events-panel-head">
+                <div>
+                    <p class="events-panel-kicker">Sélection</p>
+                    <h2 class="events-panel-title">Événements à réserver</h2>
+                </div>
+                <span class="events-badge">Réservation instantanée</span>
+            </header>
+
+            <div class="events-toolbar">
+                <form class="events-toolbar-form" method="get" action="{{ path('front_event_index') }}#event-list" id="events-filter-form" autocomplete="off">
+                    <div class="events-field events-field--grow">
+                        <label class="events-field-label" for="events-search-q">Recherche</label>
+                        <input class="events-input" type="search" name="q" id="events-search-q" value="{{ search_q }}" placeholder="Titre, description…" maxlength="200">
+                    </div>
+                    <div class="events-field events-field--sm">
+                        <label class="events-field-label" for="events-category">Catégorie</label>
+                        <select class="events-select" name="category" id="events-category" aria-label="Filtrer par catégorie" onchange="this.form.submit()">
+                            <option value="" {{ search_category == '' ? 'selected' }}>Toutes</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat }}" {{ search_category == cat ? 'selected' }}>{{ cat }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="events-field events-field--md">
+                        <label class="events-field-label" for="events-order">Tri</label>
+                        <select class="events-select" name="order" id="events-order" aria-label="Trier les événements" onchange="this.form.submit()">
+                            <option value="dateEvenement_ASC" {{ order_value == 'dateEvenement_ASC' ? 'selected' }}>Date — plus proches d’abord</option>
+                            <option value="dateEvenement_DESC" {{ order_value == 'dateEvenement_DESC' ? 'selected' }}>Date — plus tardives d’abord</option>
+                            <option value="prix_ASC" {{ order_value == 'prix_ASC' ? 'selected' }}>Prix — croissant</option>
+                            <option value="prix_DESC" {{ order_value == 'prix_DESC' ? 'selected' }}>Prix — décroissant</option>
+                            <option value="titre_ASC" {{ order_value == 'titre_ASC' ? 'selected' }}>Titre — A à Z</option>
+                            <option value="titre_DESC" {{ order_value == 'titre_DESC' ? 'selected' }}>Titre — Z à A</option>
+                        </select>
+                    </div>
+                    <div class="events-field events-field--rowactions">
+                        <span class="events-field-label">Actions</span>
+                        <div class="events-toolbar-actions">
+                            <button type="submit" class="events-btn-submit">Rechercher</button>
+                            {% if filters_active or order_value != 'dateEvenement_ASC' %}
+                                <a href="{{ path('front_event_index') }}#event-list" class="events-link-reset">Réinitialiser</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+                <p class="events-results-hint" role="status">{% if events|length <= 1 %}{{ events|length }} événement affiché{% else %}{{ events|length }} événements affichés{% endif %}{% if filters_active or order_value != 'dateEvenement_ASC' %} · tri ou filtres personnalisés{% endif %}</p>
+            </div>
+
+            <div class="events-grid">
+                {% for event in events %}
+                    {% set fallback_image = '/uploads/events/placeholder-event.svg' %}
+                    {% set image_value = event.image %}
+                    {% set image_url = fallback_image %}
+                    {% if image_value %}
+                        {% if image_value starts with 'http://' or image_value starts with 'https://' %}
+                            {% set image_url = image_value %}
+                        {% elseif image_value starts with 'event_photos/' %}
+                            {% set image_url = '/' ~ image_value %}
+                        {% elseif '\\' not in image_value and ':' not in image_value %}
+                            {% set image_url = '/uploads/events/' ~ image_value %}
+                        {% endif %}
+                    {% endif %}
+                    <article class="event-card-glass">
+                        <img src="{{ image_url }}" alt="{{ event.titre }}" onerror="this.onerror=null;this.src='{{ fallback_image }}';">
+                        <div class="event-card-body">
+                            <div class="event-card-top">
+                                <span class="event-category">{{ event.categorie ?: 'Experience' }}</span>
+                                <strong>{{ event.prix|number_format(2, ',', ' ') }} EUR</strong>
+                            </div>
+                            <h3 class="event-card-title">{{ event.titre }}</h3>
+                            <p class="event-card-text">{{ event.description|slice(0, 110) }}{% if event.description|length > 110 %}...{% endif %}</p>
+                            <div class="event-card-actions">
+                                <a class="landing-cta" href="{{ path('front_event_show', {id: event.id}) }}">Voir le détail</a>
+                                <a class="landing-cta-secondary" href="{{ path('front_reservation_new', {id: event.id}) }}">Réserver</a>
+                            </div>
+                        </div>
+                    </article>
+                {% else %}
+                    <div class="event-card-glass" style="grid-column: 1 / -1;">
+                        <div class="event-card-body">
+                            <h3 class="event-card-title">{% if filters_active %}Aucun résultat{% else %}Aucun événement{% endif %}</h3>
+                            <p class="event-card-text">{% if filters_active %}Modifiez les critères ou <a href="{{ path('front_event_index') }}#event-list" class="text-white fw-semibold text-decoration-underline">effacez les filtres</a>.{% else %}Aucun événement n’est disponible pour le moment.{% endif %}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

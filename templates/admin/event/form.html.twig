@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Formulaire evenement{% endblock %}
+{% block admin_page_title %}{{ event.id ? 'Modifier un evenement' : 'Creer un evenement' }}{% endblock %}
+{% block admin_page_subtitle %}Renseigne les informations visibles cote admin et front-office{% endblock %}
+
+{% block body %}
+    <div class="admin-card" style="max-width: 980px; margin: 0 auto;">
+        <div class="admin-card-header">
+            <div>
+                <div class="admin-kicker">Edition</div>
+                <h2 class="admin-card-title">{{ event.id ? 'Mise a jour de la fiche evenement' : 'Nouvel evenement' }}</h2>
+            </div>
+        </div>
+        <div class="admin-card-body">
+            {{ form_start(form) }}
+                <div class="row g-3">
+                    <div class="col-md-6">{{ form_row(form.titre) }}</div>
+                    <div class="col-md-3">{{ form_row(form.dateEvenement) }}</div>
+                    <div class="col-md-3">{{ form_row(form.heure) }}</div>
+                    <div class="col-12">{{ form_row(form.description) }}</div>
+                    <div class="col-md-4">{{ form_row(form.prix) }}</div>
+                    <div class="col-md-4">
+                        {{ form_label(form.categorie) }}
+                        {{ form_widget(form.categorie) }}
+                        {% if form.categorie.vars.category_suggestions is defined and form.categorie.vars.category_suggestions|length > 0 %}
+                            <datalist id="{{ form.categorie.vars.category_datalist_id|default('event_categories_suggestions') }}">
+                                {% for s in form.categorie.vars.category_suggestions %}
+                                    <option value="{{ s }}"></option>
+                                {% endfor %}
+                            </datalist>
+                        {% endif %}
+                        {{ form_errors(form.categorie) }}
+                        {{ form_help(form.categorie) }}
+                    </div>
+                    <div class="col-md-4">{{ form_row(form.imageFile) }}</div>
+                    <div class="col-md-6">{{ form_row(form.budgetPrevisionnel) }}</div>
+                    <div class="col-md-6">{{ form_row(form.seuilAlerteBudgetaire) }}</div>
+                </div>
+                <div class="admin-action-bar mt-4">
+                    <button class="admin-btn-primary" type="submit">Enregistrer</button>
+                    <a class="admin-btn-secondary" href="{{ path('admin_event_index') }}">Retour</a>
+                </div>
+            {{ form_end(form) }}
+
+            {% if event.id %}
+                <div class="mt-3">
+                    <form method="post" action="{{ path('admin_event_delete', {id: event.id}) }}" onsubmit="return confirm('Supprimer cet evenement ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_event_' ~ event.id) }}">
+                        <button class="admin-btn-danger" type="submit">Supprimer</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

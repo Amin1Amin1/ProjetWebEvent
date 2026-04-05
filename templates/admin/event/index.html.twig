@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Evenements{% endblock %}
+{% block admin_page_title %}Evenements{% endblock %}
+{% block admin_page_subtitle %}Gestion centralisee du catalogue d'evenements{% endblock %}
+
+{% block body %}
+    <div class="admin-card mb-4">
+        <div class="admin-card-header">
+            <div>
+                <div class="admin-kicker">Catalogue</div>
+                <h2 class="admin-card-title">Recherche rapide</h2>
+                <p class="admin-card-subtitle">Filtre les evenements avant modification ou suppression.</p>
+            </div>
+            <a href="{{ path('admin_event_new') }}" class="admin-btn-primary">Creer un evenement</a>
+        </div>
+        <div class="admin-card-body">
+            <form class="admin-filter-grid">
+                <input class="form-control" type="text" name="q" value="{{ filters.q }}" placeholder="Titre ou description">
+                <select class="form-select" name="category">
+                    <option value="">Categorie</option>
+                    {% for category in ['Festival', 'Gastronomie', 'Culture'] %}
+                        <option value="{{ category }}" {{ filters.category == category ? 'selected' }}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+                <input class="form-control" type="date" name="date" value="{{ filters.date }}">
+                <input class="form-control" type="number" step="0.01" name="maxPrice" value="{{ filters.maxPrice }}" placeholder="Prix max">
+                <button class="admin-btn-secondary" type="submit">Rechercher</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <div class="admin-kicker">Liste</div>
+                <h2 class="admin-card-title">Evenements disponibles</h2>
+            </div>
+            <span class="admin-pill">{{ events|length }} elements</span>
+        </div>
+        {% if events is not empty %}
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Evenement</th>
+                            <th>Categorie</th>
+                            <th>Date</th>
+                            <th>Prix</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                            {% set fallback_image = '/uploads/events/placeholder-event.svg' %}
+                            {% set image_value = event.image %}
+                            {% set image_url = fallback_image %}
+                            {% if image_value %}
+                                {% if image_value starts with 'http://' or image_value starts with 'https://' %}
+                                    {% set image_url = image_value %}
+                                {% elseif image_value starts with 'event_photos/' %}
+                                    {% set image_url = '/' ~ image_value %}
+                                {% elseif '\\' not in image_value and ':' not in image_value %}
+                                    {% set image_url = '/uploads/events/' ~ image_value %}
+                                {% endif %}
+                            {% endif %}
+                            <tr>
+                                <td>
+                                    <div class="admin-user">
+                                        <img src="{{ image_url }}" alt="{{ event.titre }}" style="width:56px;height:56px;border-radius:1rem;object-fit:cover;border:1px solid rgba(255,255,255,.08);" onerror="this.onerror=null;this.src='{{ fallback_image }}';">
+                                        <div>
+                                            <div class="fw-semibold">{{ event.titre }}</div>
+                                            <div class="admin-table-muted">{{ event.description|slice(0, 72) }}{% if event.description|length > 72 %}...{% endif %}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="admin-pill">{{ event.categorie ?: 'Non classe' }}</span></td>
+                                <td>{{ event.dateEvenement ? event.dateEvenement|date('d/m/Y') : '-' }}</td>
+                                <td>{{ event.prix|number_format(2, ',', ' ') }} EUR</td>
+                                <td>
+                                    <div class="admin-action-bar">
+                                        <a class="admin-btn-secondary" href="{{ path('admin_event_show', {id: event.id}) }}">Voir</a>
+                                        <a class="admin-btn-primary" href="{{ path('admin_event_edit', {id: event.id}) }}">Modifier</a>
+                                        <a class="admin-btn-secondary" href="{{ path('admin_planning_index', {event: event.id}) }}">Planning</a>
+                                        <form method="post" action="{{ path('admin_event_delete', {id: event.id}) }}" onsubmit="return confirm('Supprimer cet evenement ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_event_' ~ event.id) }}">
+                                            <button class="admin-btn-danger" type="submit">Supprimer</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="admin-empty">Aucun evenement trouve avec ces filtres.</div>
+        {% endif %}
+    </div>
+{% endblock %}

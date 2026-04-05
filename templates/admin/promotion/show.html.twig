@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Promotion {{ promotion.id }}{% endblock %}
+{% block admin_page_title %}Promotion #{{ promotion.id }}{% endblock %}
+{% block admin_page_subtitle %}Detail de la campagne associee a l'evenement{% endblock %}
+
+{% block body %}
+    <div class="admin-card" style="max-width: 900px; margin: 0 auto;">
+        <div class="admin-card-header">
+            <div>
+                <div class="admin-kicker">Promotion</div>
+                <h2 class="admin-card-title">{{ promotion.evenement.titre }}</h2>
+            </div>
+            <div class="admin-action-bar">
+                <a class="admin-btn-secondary" href="{{ path('admin_event_show', {id: promotion.evenement.id}) }}">Voir l'evenement</a>
+                <a class="admin-btn-primary" href="{{ path('admin_promotion_edit', {id: promotion.id}) }}">Modifier</a>
+            </div>
+        </div>
+
+        <div class="admin-card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="admin-card admin-card-soft h-100">
+                        <div class="admin-card-body">
+                            <div class="admin-kicker mb-2">Reduction</div>
+                            <div class="fs-2 fw-bold">-{{ promotion.reductionPourcentage }}%</div>
+                            <div class="admin-table-muted">Prix catalogue: {{ promotion.evenement.prix|number_format(2, ',', ' ') }} EUR</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="admin-card admin-card-soft h-100">
+                        <div class="admin-card-body">
+                            <div class="admin-kicker mb-2">Statut</div>
+                            {% if promotion.isActiveNow %}
+                                <div class="fs-4 fw-bold">Active</div>
+                            {% elseif promotion.dateDebut > date() %}
+                                <div class="fs-4 fw-bold">A venir</div>
+                            {% else %}
+                                <div class="fs-4 fw-bold">Expiree</div>
+                            {% endif %}
+                            <div class="admin-table-muted">Du {{ promotion.dateDebut|date('d/m/Y') }} au {{ promotion.dateFin|date('d/m/Y') }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="admin-card admin-card-soft">
+                        <div class="admin-card-body">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="admin-kicker mb-1">Prix final estime</div>
+                                    <div class="fw-semibold">{{ (promotion.evenement.prix * ((100 - promotion.reductionPourcentage) / 100))|number_format(2, ',', ' ') }} EUR</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="admin-kicker mb-1">Categorie</div>
+                                    <div class="fw-semibold">{{ promotion.evenement.categorie }}</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="admin-kicker mb-1">Date evenement</div>
+                                    <div class="fw-semibold">{{ promotion.evenement.dateEvenement|date('d/m/Y') }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-action-bar mt-4">
+                <a class="admin-btn-secondary" href="{{ path('admin_promotion_index', {event: promotion.evenement.id}) }}">Retour aux promotions</a>
+                <form method="post" action="{{ path('admin_promotion_delete', {id: promotion.id}) }}" onsubmit="return confirm('Supprimer cette promotion ?');">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete_promotion_' ~ promotion.id) }}">
+                    <button class="admin-btn-danger" type="submit">Supprimer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}

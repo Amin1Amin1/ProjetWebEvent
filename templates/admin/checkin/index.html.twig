@@ -1,0 +1,164 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Check-in{% endblock %}
+{% block admin_page_title %}Check-in{% endblock %}
+{% block admin_page_subtitle %}Contrôle d’accès : choisir l’événement, la réservation dans la liste, puis la quantité à valider{% endblock %}
+
+{% block body %}
+    <div class="row g-4 align-items-start">
+        <div class="col-xl-6">
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <div>
+                        <div class="admin-kicker">Contrôle d’accès</div>
+                        <h2 class="admin-card-title mb-0">Validation d’entrée</h2>
+                        <p class="admin-card-subtitle mb-0">La liste des tickets correspond à l’événement sélectionné (mise à jour automatique au changement d’événement).</p>
+                    </div>
+                </div>
+                <div class="admin-card-body">
+                    {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                        <div class="mb-3">
+                            {{ form_label(form.evenement) }}
+                            {{ form_widget(form.evenement) }}
+                            {{ form_errors(form.evenement) }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form_label(form.reservation) }}
+                            {{ form_widget(form.reservation) }}
+                            {{ form_errors(form.reservation) }}
+                            <p class="form-text mb-0" style="color: var(--admin-muted); font-size: 0.85rem;">Chaque ligne affiche : n° interne, code ticket, places achetées, date de session et montant.</p>
+                        </div>
+                        <div class="mb-3">
+                            {{ form_label(form.quantite) }}
+                            {{ form_widget(form.quantite) }}
+                            {{ form_errors(form.quantite) }}
+                        </div>
+                        <div class="mb-3">
+                            {{ form_label(form.agent) }}
+                            {{ form_widget(form.agent) }}
+                            {{ form_errors(form.agent) }}
+                        </div>
+                        <div class="mb-4">
+                            {{ form_label(form.note) }}
+                            {{ form_widget(form.note) }}
+                            {{ form_errors(form.note) }}
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <button type="submit" class="admin-btn-primary">Valider le check-in</button>
+                        </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            {% if result %}
+                <div class="admin-card mb-4">
+                    <div class="admin-card-header">
+                        <div>
+                            <div class="admin-kicker">Dernier passage</div>
+                            <h2 class="admin-card-title mb-0">Résumé</h2>
+                        </div>
+                        {% set ok = result.statut.value == 'VALIDE' %}
+                        <span class="admin-pill {{ ok ? 'success' : 'warning' }}">{{ result.statut.value }}</span>
+                    </div>
+                    <div class="admin-card-body">
+                        <p class="mb-2"><span class="admin-table-muted">Code ticket</span><br><strong>{{ result.codeTicket }}</strong></p>
+                        <p class="mb-0"><span class="admin-table-muted">Quantité validée</span><br><strong>{{ result.quantiteCheckIn }}</strong></p>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="checkinResultModal" tabindex="-1" aria-labelledby="checkinResultModalLabel" aria-hidden="true" data-bs-autoshow="1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg" style="background: var(--admin-panel); color: var(--admin-text); border-radius: 1rem;">
+                            <div class="modal-header border-0 pb-0">
+                                <h2 class="modal-title fs-5" id="checkinResultModalLabel">Validation enregistrée</h2>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                            </div>
+                            <div class="modal-body pt-2">
+                                {% set okm = result.statut.value == 'VALIDE' %}
+                                <p class="mb-3">
+                                    <span class="admin-pill {{ okm ? 'success' : 'warning' }}">{{ result.statut.value }}</span>
+                                </p>
+                                <p class="mb-2"><span class="admin-table-muted">Code ticket</span><br><strong class="text-white">{{ result.codeTicket }}</strong></p>
+                                <p class="mb-3"><span class="admin-table-muted">Quantité validée</span><br><strong class="text-white">{{ result.quantiteCheckIn }}</strong></p>
+                                {% if ticket_metrics %}
+                                    <hr class="border-secondary opacity-25 my-3">
+                                    <p class="small text-uppercase admin-table-muted mb-2">Synthèse événement</p>
+                                    <ul class="list-unstyled small mb-0">
+                                        <li class="mb-1">Tickets vendus (réservations) : <strong class="text-white">{{ ticket_metrics.ticketsSold }}</strong></li>
+                                        <li class="mb-1">Entrées validées : <strong class="text-white">{{ ticket_metrics.ticketsCheckedInValidated }}</strong></li>
+                                        <li class="mb-1">Restant à faire entrer : <strong class="text-white">{{ ticket_metrics.ticketsPendingEntry }}</strong></li>
+                                        <li>Places libres (planning) : <strong class="text-white">{{ ticket_metrics.planningPlacesRemaining }}</strong></li>
+                                    </ul>
+                                {% endif %}
+                            </div>
+                            <div class="modal-footer border-0 pt-0">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fermer</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+            {% if stats %}
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <div>
+                            <div class="admin-kicker">Indicateurs</div>
+                            <h2 class="admin-card-title mb-0">Statistiques check-in</h2>
+                            <p class="admin-card-subtitle mb-0">Vue agrégée pour l’événement traité</p>
+                        </div>
+                    </div>
+                    <div class="admin-card-body">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <div class="admin-pill mb-1">Réservations</div>
+                                <div class="fs-4 fw-bold text-white">{{ stats.totalReservations }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="admin-pill mb-1">Tickets réservés</div>
+                                <div class="fs-4 fw-bold text-white">{{ stats.totalTicketsReserves }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="admin-pill mb-1">Tickets entrés</div>
+                                <div class="fs-4 fw-bold text-white">{{ stats.totalTicketsEntres }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="admin-pill warning mb-1">Restants</div>
+                                <div class="fs-4 fw-bold text-white">{{ stats.totalTicketsRestants }}</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="admin-pill success mb-1">Taux de présence</div>
+                                <div class="fs-4 fw-bold text-white">{{ stats.tauxPresence }} %</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var sel = document.querySelector('[data-checkin-event]');
+            if (sel) {
+                sel.addEventListener('change', function () {
+                    var v = this.value;
+                    var u = new URL(window.location.href);
+                    if (v) {
+                        u.searchParams.set('event', v);
+                    } else {
+                        u.searchParams.delete('event');
+                    }
+                    if (u.href !== window.location.href) {
+                        window.location.href = u.toString();
+                    }
+                });
+            }
+            var modalEl = document.getElementById('checkinResultModal');
+            if (modalEl && modalEl.getAttribute('data-bs-autoshow') === '1' && typeof bootstrap !== 'undefined') {
+                var m = new bootstrap.Modal(modalEl);
+                m.show();
+            }
+        })();
+    </script>
+{% endblock %}

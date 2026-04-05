@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Admin{% endblock %}
+{% block admin_page_title %}Dashboard{% endblock %}
+{% block admin_page_subtitle %}Bienvenue dans le panneau d'administration{% endblock %}
+
+{% block body %}
+    <div class="admin-card admin-card-soft mb-4">
+        <div class="admin-card-body d-flex flex-column flex-lg-row justify-content-between align-items-start gap-3">
+            <div>
+                <div class="admin-kicker mb-2">Overview</div>
+                <h2 class="admin-card-title mb-2">Pilotage global des evenements</h2>
+                <p class="admin-card-subtitle mb-0">Consulte les modules cles du back-office et surveille les activites principales.</p>
+            </div>
+            <div class="admin-action-bar">
+                <a class="admin-btn-primary" href="{{ path('admin_event_new') }}">Nouvel evenement</a>
+                <a class="admin-btn-secondary" href="{{ path('admin_ops_pricing') }}">Tarification</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="admin-card admin-stat">
+                <div class="admin-stat-icon">◉</div>
+                <div>
+                    <div class="admin-stat-label">Total evenements</div>
+                    <div class="admin-stat-value">{{ events|length }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="admin-card admin-stat">
+                <div class="admin-stat-icon">◎</div>
+                <div>
+                    <div class="admin-stat-label">Reservations</div>
+                    <div class="admin-stat-value">{{ reservation_stats.total_reservations }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="admin-card admin-stat">
+                <div class="admin-stat-icon">◌</div>
+                <div>
+                    <div class="admin-stat-label">Tickets</div>
+                    <div class="admin-stat-value">{{ reservation_stats.total_tickets }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="admin-card admin-stat">
+                <div class="admin-stat-icon">¤</div>
+                <div>
+                    <div class="admin-stat-label">Revenus</div>
+                    <div class="admin-stat-value">{{ reservation_stats.total_revenues|number_format(0, ',', ' ') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <h2 class="admin-card-title">Liste des evenements</h2>
+                <p class="admin-card-subtitle">Apercu rapide des fiches les plus recentes</p>
+            </div>
+            <span class="admin-pill">{{ events|length }} elements</span>
+        </div>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Evenement</th>
+                    <th>Date</th>
+                    <th>Categorie</th>
+                    <th>Prix</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                    <tr>
+                        <td>
+                            <div class="admin-user">
+                                <span class="admin-avatar">{{ event.titre|slice(0, 1)|upper }}</span>
+                                <div>
+                                    <div class="fw-semibold">{{ event.titre }}</div>
+                                    <div class="admin-table-muted">{{ event.description|slice(0, 64) }}...</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ event.dateEvenement|date('d/m/Y') }}</td>
+                        <td><span class="admin-pill">{{ event.categorie }}</span></td>
+                        <td>{{ event.prix|number_format(2, ',', ' ') }} EUR</td>
+                        <td><a class="admin-btn-secondary py-2 px-3" href="{{ path('admin_event_edit', {id: event.id}) }}">Voir</a></td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="admin-empty">Aucun evenement disponible.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

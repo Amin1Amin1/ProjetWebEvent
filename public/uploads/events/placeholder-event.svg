@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Event placeholder</title>
+  <desc id="desc">Illustration decorative pour evenement sans image</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#143642"/>
+      <stop offset="55%" stop-color="#2b7a78"/>
+      <stop offset="100%" stop-color="#f4b942"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg)"/>
+  <circle cx="965" cy="140" r="120" fill="rgba(255,255,255,0.12)"/>
+  <circle cx="220" cy="580" r="150" fill="rgba(255,255,255,0.10)"/>
+  <rect x="120" y="150" width="960" height="400" rx="28" fill="rgba(255,255,255,0.16)"/>
+  <rect x="185" y="220" width="325" height="220" rx="18" fill="rgba(255,255,255,0.84)"/>
+  <rect x="560" y="240" width="245" height="24" rx="12" fill="rgba(255,255,255,0.72)"/>
+  <rect x="560" y="285" width="390" height="18" rx="9" fill="rgba(255,255,255,0.54)"/>
+  <rect x="560" y="320" width="330" height="18" rx="9" fill="rgba(255,255,255,0.54)"/>
+  <rect x="560" y="355" width="290" height="18" rx="9" fill="rgba(255,255,255,0.54)"/>
+  <rect x="560" y="415" width="170" height="42" rx="21" fill="#143642"/>
+  <path d="M250 385l70-90 70 80 50-55 70 85H250z" fill="#2b7a78"/>
+  <circle cx="415" cy="275" r="32" fill="#f4b942"/>
+</svg>

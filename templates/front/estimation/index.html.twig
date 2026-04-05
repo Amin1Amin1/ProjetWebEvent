@@ -1,0 +1,496 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Estimation tarifaire — TravelMate{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .tm-est-wrap { max-width: 1180px; margin: 0 auto; }
+        .tm-est-hero { text-align: center; margin-bottom: 1.75rem; }
+        .tm-est-hero h1 {
+            font-size: clamp(1.45rem, 3.5vw, 1.9rem);
+            font-weight: 800;
+            letter-spacing: -.02em;
+            color: #fff;
+            text-shadow: 0 2px 24px rgba(0,0,0,.2);
+            margin: 0 0 .5rem;
+        }
+        .tm-est-hero p {
+            margin: 0 auto;
+            max-width: 38rem;
+            font-size: .95rem;
+            color: rgba(255,255,255,.9);
+            line-height: 1.55;
+        }
+        .tm-est-panel {
+            border-radius: 1.15rem;
+            overflow: hidden;
+            box-shadow: var(--tm-shadow);
+            border: 1px solid rgba(25, 45, 62, .08);
+            background: var(--tm-surface);
+        }
+        .tm-est-panel-head {
+            padding: 1.15rem 1.5rem;
+            background: linear-gradient(135deg, #143642 0%, #2b7a78 100%);
+            color: #fff;
+        }
+        .tm-est-panel-head h2 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+        .tm-est-panel-head p { margin: .35rem 0 0; font-size: .82rem; opacity: .92; }
+        .tm-est-panel-body { padding: 1.5rem; }
+        .tm-est-label {
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: #5c6570;
+            margin-bottom: .45rem;
+        }
+        .tm-est-form .form-select,
+        .tm-est-form .form-control {
+            border-radius: .85rem;
+            border-color: rgba(29, 38, 48, .12);
+        }
+        .tm-est-form .form-select:focus,
+        .tm-est-form .form-control:focus {
+            border-color: rgba(43, 122, 120, .45);
+            box-shadow: 0 0 0 3px rgba(43, 122, 120, .12);
+        }
+        .tm-est-result-hero {
+            margin: -1.5rem -1.5rem 1.35rem -1.5rem;
+            padding: 1.25rem 1.5rem 1.35rem;
+            background: linear-gradient(135deg, #143642 0%, #2b7a78 100%);
+            color: #fff;
+        }
+        .tm-est-result-hero .tm-est-rh-kicker {
+            font-size: .62rem;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            opacity: .85;
+            margin-bottom: .35rem;
+        }
+        .tm-est-result-hero h3 {
+            margin: 0 0 .35rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            line-height: 1.25;
+        }
+        .tm-est-result-hero .tm-est-rh-meta {
+            margin: 0;
+            font-size: .84rem;
+            opacity: .92;
+        }
+        .tm-est-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: .65rem;
+            margin-bottom: 1.35rem;
+        }
+        @media (max-width: 575.98px) {
+            .tm-est-metrics { grid-template-columns: 1fr; }
+        }
+        .tm-est-metric {
+            padding: .85rem .9rem;
+            border-radius: .9rem;
+            background: rgba(20, 54, 66, .05);
+            border: 1px solid rgba(29, 38, 48, .07);
+            text-align: center;
+        }
+        .tm-est-metric-val {
+            display: block;
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #143642;
+            letter-spacing: -.02em;
+            line-height: 1.15;
+        }
+        .tm-est-metric-lbl {
+            font-size: .68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: #8b939e;
+            margin-top: .25rem;
+        }
+        .tm-est-section {
+            margin-bottom: 1.25rem;
+        }
+        .tm-est-section-title {
+            font-size: .65rem;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #8b939e;
+            margin: 0 0 .65rem;
+            padding-bottom: .35rem;
+            border-bottom: 1px solid rgba(29, 38, 48, .08);
+        }
+        .tm-est-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+            padding: .55rem 0;
+            border-bottom: 1px solid rgba(29, 38, 48, .06);
+            font-size: .88rem;
+        }
+        .tm-est-row:last-child { border-bottom: 0; }
+        .tm-est-row dt { margin: 0; color: #667085; font-weight: 600; max-width: 65%; }
+        .tm-est-row dd { margin: 0; font-weight: 700; color: var(--tm-ink); text-align: right; }
+        .tm-est-calc {
+            margin-top: .5rem;
+            padding: 1rem 1.1rem;
+            border-radius: 1rem;
+            background: rgba(20, 54, 66, .04);
+            border: 1px solid rgba(29, 38, 48, .08);
+            font-size: .9rem;
+        }
+        .tm-est-calc-line { display: flex; justify-content: space-between; margin-bottom: .35rem; color: #667085; }
+        .tm-est-calc-line strong { color: var(--tm-ink); }
+        .tm-est-calc-eq {
+            border-top: 1px dashed rgba(29, 38, 48, .12);
+            margin-top: .65rem;
+            padding-top: .65rem;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 800;
+            color: var(--tm-ink);
+        }
+        .tm-est-total {
+            margin-top: 1rem;
+            padding: 1.15rem 1.2rem;
+            border-radius: 1rem;
+            background: linear-gradient(135deg, rgba(255, 79, 139, .1), rgba(255, 109, 77, .07));
+            border: 1px solid rgba(255, 79, 139, .18);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+        .tm-est-total span:first-child { font-weight: 800; color: var(--tm-ink); font-size: 1.05rem; }
+        .tm-est-total span:last-child {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #ff4f8b, #ff6d4d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .tm-est-alert {
+            margin-top: .85rem;
+            padding: .8rem 1rem;
+            border-radius: .85rem;
+            font-size: .82rem;
+            line-height: 1.5;
+        }
+        .tm-est-alert--amber {
+            background: rgba(245, 158, 11, .12);
+            border: 1px solid rgba(245, 158, 11, .35);
+            color: #92400e;
+        }
+        .tm-est-alert--blue {
+            background: rgba(59, 130, 246, .1);
+            border: 1px solid rgba(59, 130, 246, .25);
+            color: #1e40af;
+        }
+        .tm-est-alert--green {
+            background: rgba(34, 197, 94, .1);
+            border: 1px solid rgba(34, 197, 94, .22);
+            color: #166534;
+        }
+        .tm-est-savings {
+            margin-top: .85rem;
+            padding: .85rem 1rem;
+            border-radius: .85rem;
+            background: rgba(34, 197, 94, .1);
+            border: 1px solid rgba(34, 197, 94, .28);
+            font-size: .88rem;
+            color: #166534;
+            font-weight: 600;
+        }
+        .tm-est-actions { margin-top: 1.35rem; display: flex; flex-wrap: wrap; gap: .65rem; }
+        .tm-est-empty {
+            min-height: 340px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem 1.25rem;
+        }
+        .tm-est-empty-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1rem;
+            background: linear-gradient(145deg, rgba(43, 122, 120, .15), rgba(20, 54, 66, .08));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2b7a78;
+            margin-bottom: 1rem;
+        }
+        .tm-est-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: .65rem;
+            max-width: 520px;
+            margin-top: 1.25rem;
+            text-align: left;
+        }
+        @media (max-width: 575.98px) {
+            .tm-est-steps { grid-template-columns: 1fr; }
+        }
+        .tm-est-step {
+            padding: .75rem .85rem;
+            border-radius: .85rem;
+            background: rgba(20, 54, 66, .04);
+            border: 1px solid rgba(29, 38, 48, .07);
+        }
+        .tm-est-step-num {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #143642, #2b7a78);
+            color: #fff;
+            font-size: .72rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: .35rem;
+        }
+        .tm-est-step strong { display: block; font-size: .8rem; color: var(--tm-ink); margin-bottom: .15rem; }
+        .tm-est-step span { font-size: .74rem; color: #8b939e; line-height: 1.4; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+        <a class="front-pill-btn ghost" href="{{ path('front_home') }}">Accueil</a>
+        <a class="front-pill-btn ghost" href="{{ path('front_event_index') }}">Événements</a>
+    </div>
+
+    <div class="tm-est-wrap">
+        <header class="tm-est-hero">
+            <h1>Estimation tarifaire</h1>
+            <p>Simulez le montant d’une réservation sans engagement : promotions actives, places disponibles, économies par rapport au tarif catalogue et indicateurs de saturation.</p>
+        </header>
+
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-5">
+                <div class="tm-est-panel h-100 d-flex flex-column">
+                    <div class="tm-est-panel-head">
+                        <h2>Paramètres</h2>
+                        <p>Événement, date de session et nombre de billets.</p>
+                    </div>
+                    <div class="tm-est-panel-body flex-grow-1 d-flex flex-column">
+                        {{ form_start(form, {'attr': {'class': 'tm-est-form flex-grow-1 d-flex flex-column', 'novalidate': 'novalidate'}}) }}
+                            <div class="mb-3">
+                                <div class="tm-est-label">Événement</div>
+                                {{ form_widget(form.evenement) }}
+                                {{ form_errors(form.evenement) }}
+                            </div>
+                            <div class="mb-3">
+                                <div class="tm-est-label">Date de session</div>
+                                {{ form_widget(form.dateSessionChoisie) }}
+                                {{ form_errors(form.dateSessionChoisie) }}
+                                {% if not selected_event %}
+                                    <p class="small text-muted mt-1 mb-0">Choisissez un événement : la liste des dates se met à jour automatiquement.</p>
+                                {% endif %}
+                            </div>
+                            <div class="mb-4">
+                                <div class="tm-est-label">Nombre de billets</div>
+                                {{ form_widget(form.quantite) }}
+                                {{ form_errors(form.quantite) }}
+                            </div>
+                            <div class="mt-auto">
+                                <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">Calculer l’estimation</button>
+                                <p class="small text-muted mt-2 mb-0">Aucune réservation n’est créée sur cette page.</p>
+                            </div>
+                        {{ form_end(form) }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="tm-est-panel h-100">
+                    {% if estimation %}
+                        {% set ev = form.evenement.vars.data %}
+                        <div class="tm-est-panel-body">
+                            <div class="tm-est-result-hero">
+                                <p class="tm-est-rh-kicker">Synthèse</p>
+                                <h3>{{ ev ? ev.titre : 'Estimation' }}</h3>
+                                <p class="tm-est-rh-meta">
+                                    Session du {{ estimation.session_date ? estimation.session_date|date('d/m/Y') : '—' }}
+                                    · {{ estimation.requested_quantity }} billet(s) · Total {{ estimation.total|number_format(2, ',', ' ') }} €
+                                </p>
+                            </div>
+
+                            <div class="tm-est-metrics">
+                                <div class="tm-est-metric">
+                                    <span class="tm-est-metric-val">{{ estimation.remaining_before }}</span>
+                                    <span class="tm-est-metric-lbl">Places avant</span>
+                                </div>
+                                <div class="tm-est-metric">
+                                    <span class="tm-est-metric-val">{{ estimation.remaining_after }}</span>
+                                    <span class="tm-est-metric-lbl">Places après</span>
+                                </div>
+                                <div class="tm-est-metric">
+                                    <span class="tm-est-metric-val">{{ estimation.session_implied_capacity }}</span>
+                                    <span class="tm-est-metric-lbl">Capacité jour (estim.)</span>
+                                </div>
+                            </div>
+
+                            {% if estimation.occupancy_after_pct is not null %}
+                                <p class="tm-est-alert tm-est-alert--blue mb-3">
+                                    Taux de remplissage estimé pour cette date après votre achat : <strong>{{ estimation.occupancy_after_pct }} %</strong>
+                                    ({{ estimation.tickets_already_sold_session + estimation.requested_quantity }} places prises sur {{ estimation.session_implied_capacity }}).
+                                </p>
+                            {% endif %}
+
+                            {% if estimation.is_last_seats %}
+                                <p class="tm-est-alert tm-est-alert--amber mb-3">Stock limité : il reste peu de places sur ce créneau avant votre simulation.</p>
+                            {% endif %}
+
+                            {% if estimation.is_session_full_after %}
+                                <p class="tm-est-alert tm-est-alert--amber mb-3">Avec cette quantité, <strong>toutes les places bookables</strong> sur ce jour seraient attribuées après achat.</p>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="tm-est-section mb-0 h-100">
+                                        <h4 class="tm-est-section-title">Disponibilité</h4>
+                                        <dl class="m-0">
+                                            <div class="tm-est-row">
+                                                <dt>Déjà vendus (ce jour)</dt>
+                                                <dd>{{ estimation.tickets_already_sold_session }}</dd>
+                                            </div>
+                                            <div class="tm-est-row">
+                                                <dt>Capacité indicative</dt>
+                                                <dd>{{ estimation.session_implied_capacity }}</dd>
+                                            </div>
+                                            <div class="tm-est-row">
+                                                <dt>Reste après achat simulé</dt>
+                                                <dd>{{ estimation.remaining_after }}</dd>
+                                            </div>
+                                        </dl>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="tm-est-section mb-0 h-100">
+                                        <h4 class="tm-est-section-title">Tarification</h4>
+                                        <dl class="m-0">
+                                            <div class="tm-est-row">
+                                                <dt>Prix catalogue / place</dt>
+                                                <dd>{{ estimation.base_unit_price|number_format(2, ',', ' ') }} €</dd>
+                                            </div>
+                                            <div class="tm-est-row">
+                                                <dt>Réduction promo</dt>
+                                                <dd>{{ estimation.discount }} %</dd>
+                                            </div>
+                                            {% if estimation.promotion %}
+                                                <div class="tm-est-row">
+                                                    <dt>Période</dt>
+                                                    <dd class="small">{{ estimation.promotion.dateDebut|date('d/m/Y') }} → {{ estimation.promotion.dateFin|date('d/m/Y') }}</dd>
+                                                </div>
+                                            {% endif %}
+                                            <div class="tm-est-row">
+                                                <dt>Prix unitaire final</dt>
+                                                <dd>{{ estimation.final_unit_price|number_format(2, ',', ' ') }} €</dd>
+                                            </div>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="tm-est-section mb-0">
+                                <h4 class="tm-est-section-title">Détail du calcul</h4>
+                                <div class="tm-est-calc">
+                                    <div class="tm-est-calc-line">
+                                        <span>Sous-total tarif catalogue</span>
+                                        <strong>{{ estimation.subtotal_catalog|number_format(2, ',', ' ') }} €</strong>
+                                    </div>
+                                    <div class="tm-est-calc-line">
+                                        <span>{{ estimation.requested_quantity }} × {{ estimation.final_unit_price|number_format(2, ',', ' ') }} € (prix après promo)</span>
+                                        <strong>{{ estimation.total|number_format(2, ',', ' ') }} €</strong>
+                                    </div>
+                                    <div class="tm-est-calc-eq">
+                                        <span>Total à payer (estim.)</span>
+                                        <span>{{ estimation.total|number_format(2, ',', ' ') }} €</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {% if estimation.savings_eur > 0.001 %}
+                                <div class="tm-est-savings">
+                                    Économie estimée vs tarif catalogue : <strong>{{ estimation.savings_eur|number_format(2, ',', ' ') }} €</strong>
+                                </div>
+                            {% endif %}
+
+                            <div class="tm-est-total">
+                                <span>Total estimé TTC</span>
+                                <span>{{ estimation.total|number_format(2, ',', ' ') }} €</span>
+                            </div>
+
+                            {% if estimation.eligible_purchase_bonus %}
+                                <p class="tm-est-alert tm-est-alert--green mb-0 mt-3">
+                                    Ce montant dépasse <strong>200&nbsp;€</strong> : une réservation réelle pourrait déclencher l’attribution automatique d’un <strong>second événement gratuit</strong> (selon disponibilités palier T1 ou équivalent).
+                                </p>
+                            {% endif %}
+
+                            {% if ev %}
+                                <div class="tm-est-actions">
+                                    <a class="btn btn-outline-primary rounded-pill" href="{{ path('front_event_show', {id: ev.id}) }}">Fiche événement</a>
+                                    <a class="btn btn-primary rounded-pill" href="{{ path('front_reservation_new', {id: ev.id}) }}">Passer à la réservation</a>
+                                    <button type="button" class="btn btn-outline-secondary rounded-pill" onclick="window.print()">Imprimer / PDF</button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div class="tm-est-panel-body tm-est-empty">
+                            <div class="tm-est-empty-icon" aria-hidden="true">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M7 7h10M7 12h10M7 17h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                                    <rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <p class="text-muted fw-bold mb-1">Prêt à estimer</p>
+                            <p class="small text-muted mb-0" style="max-width:26rem;line-height:1.55;">Complétez le formulaire puis validez pour afficher places, promotions et total détaillé.</p>
+                            <div class="tm-est-steps">
+                                <div class="tm-est-step">
+                                    <span class="tm-est-step-num">1</span>
+                                    <strong>Événement</strong>
+                                    <span>La liste des dates se charge ensuite.</span>
+                                </div>
+                                <div class="tm-est-step">
+                                    <span class="tm-est-step-num">2</span>
+                                    <strong>Session &amp; quantité</strong>
+                                    <span>Affinez votre scénario.</span>
+                                </div>
+                                <div class="tm-est-step">
+                                    <span class="tm-est-step-num">3</span>
+                                    <strong>Calculer</strong>
+                                    <span>Analyse tarifaire sans engagement.</span>
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var sel = document.querySelector('[data-estimation-event]');
+            if (!sel) return;
+            sel.addEventListener('change', function () {
+                var v = this.value;
+                var u = new URL(window.location.href);
+                if (v) { u.searchParams.set('evenement', v); } else { u.searchParams.delete('evenement'); }
+                if (u.href !== window.location.href) { window.location.href = u.toString(); }
+            });
+        })();
+    </script>
+{% endblock %}

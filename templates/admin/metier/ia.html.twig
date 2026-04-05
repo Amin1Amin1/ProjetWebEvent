@@ -1,0 +1,226 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Métier IA — Brief stratégique{% endblock %}
+{% block admin_page_title %}Métier IA{% endblock %}
+{% block admin_page_subtitle %}Brief stratégique opérationnel à partir du catalogue et des indicateurs de performance{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .admin-metier-ia .admin-metier-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+            gap: 1.75rem;
+            align-items: stretch;
+        }
+        @media (max-width: 991.98px) {
+            .admin-metier-ia .admin-metier-grid { grid-template-columns: 1fr; }
+        }
+        .admin-metier-ia .admin-card { overflow: hidden; }
+        .admin-metier-ia .admin-card-body { padding: 1.5rem 1.65rem 1.65rem; }
+        .admin-metier-ia .admin-metier-form .form-label {
+            font-size: .78rem;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: #a4a8c4 !important;
+            margin-bottom: .4rem;
+        }
+        .admin-metier-ia .admin-metier-form .form-control,
+        .admin-metier-ia .admin-metier-form .form-select {
+            border-radius: .9rem;
+            border-color: rgba(255,255,255,.1) !important;
+            padding: .65rem 1rem;
+        }
+        .admin-metier-ia .admin-metier-form .form-control:focus,
+        .admin-metier-ia .admin-metier-form .form-select:focus {
+            border-color: rgba(255,79,139,.4) !important;
+            box-shadow: 0 0 0 3px rgba(255,79,139,.1) !important;
+        }
+        .admin-metier-ia .admin-metier-form .mb-3 { margin-bottom: 1.15rem !important; }
+        .admin-metier-ia .admin-metier-submit-wrap {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--admin-border);
+        }
+        .admin-metier-ia .admin-metier-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,.06);
+        }
+        .admin-metier-ia .admin-metier-toolbar .admin-metier-toolbar-spacer { flex: 1; min-width: .5rem; }
+        .admin-metier-ia .tm-brief-wrap {
+            border-radius: 1.15rem;
+            border: 1px solid rgba(255,255,255,.1);
+            background: linear-gradient(155deg, #16161f 0%, #0e0e16 55%, #12121a 100%);
+            box-shadow:
+                inset 0 1px 0 rgba(255,255,255,.06),
+                0 18px 48px rgba(0,0,0,.35);
+            overflow: hidden;
+        }
+        .admin-metier-ia .tm-brief-doc {
+            padding: 1.65rem 1.85rem 1.85rem;
+            max-height: min(68vh, 600px);
+            overflow: auto;
+            color: #e8eaf4;
+            font-size: .97rem;
+            line-height: 1.65;
+            letter-spacing: .01em;
+        }
+        .admin-metier-ia .tm-brief-doc::-webkit-scrollbar { width: 8px; }
+        .admin-metier-ia .tm-brief-doc::-webkit-scrollbar-thumb {
+            background: rgba(255,79,139,.4);
+            border-radius: 999px;
+        }
+        .admin-metier-ia .tm-brief-h3 {
+            font-size: 1.22rem;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -.03em;
+            line-height: 1.25;
+            margin: 0 0 .65rem;
+            padding-bottom: .75rem;
+            border-bottom: 1px solid rgba(255,79,139,.22);
+        }
+        .admin-metier-ia .tm-brief-h3:first-child { margin-top: 0; }
+        .admin-metier-ia .tm-brief-h4 {
+            font-size: .92rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            color: #b8bdd8;
+            margin: 1.25rem 0 .5rem;
+        }
+        .admin-metier-ia .tm-brief-h4:first-child { margin-top: 0; }
+        .admin-metier-ia .tm-brief-p {
+            margin: 0 0 .85rem;
+            color: #d8dbe8;
+        }
+        .admin-metier-ia .tm-brief-hr {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+            margin: 1.2rem 0;
+        }
+        .admin-metier-ia .tm-brief-row {
+            display: flex;
+            gap: .75rem;
+            align-items: flex-start;
+            margin: 0 0 .5rem;
+        }
+        .admin-metier-ia .tm-brief-row-dot {
+            flex-shrink: 0;
+            width: 6px;
+            height: 6px;
+            margin-top: .55rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff4f8b, #ff9b4b);
+            box-shadow: 0 0 10px rgba(255,79,139,.45);
+        }
+        .admin-metier-ia .tm-brief-row-body {
+            flex: 1;
+            color: #d8dbe8;
+            line-height: 1.55;
+        }
+        .admin-metier-ia .tm-brief-spacer { height: .45rem; }
+        .admin-metier-ia .tm-brief-doc strong { color: #fff; font-weight: 700; }
+        .admin-metier-ia .admin-metier-hint {
+            font-size: .8rem;
+            line-height: 1.45;
+            color: #b8bcd4 !important;
+            background: rgba(74,168,255,.08);
+            border: 1px solid rgba(74,168,255,.15);
+            border-radius: .85rem;
+            padding: .65rem .95rem;
+            margin-bottom: 1rem;
+        }
+        .admin-metier-ia .admin-metier-empty {
+            border: 1px dashed rgba(255,255,255,.12);
+            border-radius: 1.05rem;
+            padding: 2.75rem 1.5rem;
+            text-align: center;
+            color: #8b90ab !important;
+            background: rgba(255,255,255,.02);
+            font-size: .95rem;
+            line-height: 1.55;
+        }
+        .admin-metier-ia .admin-metier-foot {
+            margin-top: 1.25rem;
+            font-size: .8rem;
+            color: #6f738f !important;
+            line-height: 1.45;
+        }
+        .admin-metier-ia .admin-metier-foot a {
+            color: #ff9abb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .admin-metier-ia .admin-metier-foot a:hover { text-decoration: underline; color: #ffb8cc; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="admin-metier-ia">
+    <div class="admin-metier-grid mb-3">
+        <div class="admin-card admin-card-soft h-100">
+            <div class="admin-card-header">
+                <div>
+                    <div class="admin-kicker">Paramètres</div>
+                    <h2 class="admin-card-title mb-0">Contexte du brief</h2>
+                    <p class="admin-card-subtitle mb-0">Signaux catalogue et planning transmis au modèle avec votre orientation métier.</p>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                {{ form_start(form, { attr: { class: 'admin-metier-form' } }) }}
+                    {{ form_row(form.evenement) }}
+                    {{ form_row(form.focus) }}
+                    <div class="admin-metier-submit-wrap">
+                        <button type="submit" class="admin-btn-primary border-0">Générer le brief</button>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+
+        <div class="admin-card h-100">
+            <div class="admin-card-header">
+                <div>
+                    <div class="admin-kicker">Livrable</div>
+                    <h2 class="admin-card-title mb-0">Brief stratégique</h2>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                {% if result %}
+                    <div class="admin-metier-toolbar">
+                        <span class="admin-kicker mb-0">Modèle</span>
+                        <span class="admin-metier-toolbar-spacer"></span>
+                        {% if result.source == 'groq' %}
+                            <span class="admin-pill">Groq</span>
+                        {% elseif result.source == 'openai' %}
+                            <span class="admin-pill">OpenAI</span>
+                        {% else %}
+                            <span class="admin-pill warning">Heuristique locale</span>
+                        {% endif %}
+                    </div>
+                    {% if result.hint %}
+                        <div class="admin-metier-hint">{{ result.hint }}</div>
+                    {% endif %}
+                    <div class="tm-brief-wrap">
+                        <div class="tm-brief-doc">{{ result.brief_display|raw }}</div>
+                    </div>
+                {% else %}
+                    <div class="admin-metier-empty">
+                        Choisissez un événement, précisez éventuellement une priorité (cible, message, contraintes), puis lancez la génération pour obtenir une synthèse structurée&nbsp;: contexte, risques, opportunités et actions.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <p class="admin-metier-foot mb-0">
+        Enchaînement conseillé : repérer les lignes sensibles dans <a href="{{ path('admin_metier_avance') }}">Métier avancé</a>, puis affiner ici avec le champ « Priorité ou contexte ».
+    </p>
+</div>
+{% endblock %}

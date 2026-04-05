@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Métier avancé{% endblock %}
+{% block admin_page_title %}Métier avancé{% endblock %}
+{% block admin_page_subtitle %}Pilotage multi-événements : revenus, catégories, tops et signaux de tension{% endblock %}
+
+{% block body %}
+    {% set g = dashboard.global %}
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="admin-card admin-stat">
+                <div class="admin-stat-icon">€</div>
+                <div>
+                    <div class="admin-stat-label">CA réservations</div>
+                    <div class="admin-stat-value">{{ g.revenue|number_format(0, ',', ' ') }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="admin-card admin-stat">
+                <div class="admin-stat-icon">▥</div>
+                <div>
+                    <div class="admin-stat-label">Billets vendus</div>
+                    <div class="admin-stat-value">{{ g.tickets }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="admin-card admin-stat">
+                <div class="admin-stat-icon">◎</div>
+                <div>
+                    <div class="admin-stat-label">Réservations</div>
+                    <div class="admin-stat-value">{{ g.reservations }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="admin-card h-100">
+                <div class="admin-card-header">
+                    <div>
+                        <h2 class="admin-card-title">Revenus par catégorie</h2>
+                        <p class="admin-card-subtitle mb-0">Répartition du CA enregistré sur les réservations</p>
+                    </div>
+                </div>
+                <table class="admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Catégorie</th>
+                            <th>CA</th>
+                            <th>Billets</th>
+                            <th>Résa</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in dashboard.by_category %}
+                            <tr>
+                                <td><span class="admin-pill">{{ row.category }}</span></td>
+                                <td class="fw-semibold">{{ row.revenue|number_format(2, ',', ' ') }} €</td>
+                                <td>{{ row.tickets }}</td>
+                                <td class="admin-table-muted">{{ row.reservations }}</td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="4" class="admin-empty">Aucune réservation agrégée.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="admin-card h-100">
+                <div class="admin-card-header">
+                    <div>
+                        <h2 class="admin-card-title">Top événements (CA)</h2>
+                        <p class="admin-card-subtitle mb-0">Classement par chiffre d’affaires cumulé</p>
+                    </div>
+                </div>
+                <table class="admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Événement</th>
+                            <th>CA</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in dashboard.top_events|slice(0, 8) %}
+                            <tr>
+                                <td class="fw-semibold">{{ row.eventTitle }}</td>
+                                <td>{{ row.totalRevenue|number_format(2, ',', ' ') }} €</td>
+                                <td>
+                                    <a class="admin-btn-secondary py-2 px-3" href="{{ path('admin_event_show', { id: row.eventId }) }}">Fiche</a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="3" class="admin-empty">Pas encore de données.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <h2 class="admin-card-title">Signaux à surveiller</h2>
+                <p class="admin-card-subtitle mb-0">
+                    Événements à venir avec remplissage &lt; 50 % et échéance ≤ 30 jours ({{ dashboard.upcoming_count }} événement(s) à venir au total)
+                </p>
+            </div>
+            <a class="admin-btn-secondary" href="{{ path('admin_metier_ia') }}">Brief IA</a>
+        </div>
+        <div class="table-responsive">
+            <table class="admin-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Événement</th>
+                        <th>Date</th>
+                        <th>Remplissage</th>
+                        <th>J−</th>
+                        <th>Places</th>
+                        <th>Prix</th>
+                        <th>Promo</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in dashboard.at_risk %}
+                        <tr>
+                            <td class="fw-semibold">{{ row.event.titre }}</td>
+                            <td>{{ row.event.dateEvenement|date('d/m/Y') }}</td>
+                            <td><span class="admin-pill warning">{{ row.fill_rate|number_format(0, ',', ' ') }} %</span></td>
+                            <td>{{ row.jours_avant }}</td>
+                            <td>{{ row.places_restantes }}</td>
+                            <td>{{ row.prix|number_format(2, ',', ' ') }} €</td>
+                            <td>{% if row.promo %}<span class="admin-pill success">Oui</span>{% else %}<span class="admin-pill">Non</span>{% endif %}</td>
+                            <td>
+                                <a class="admin-btn-secondary py-2 px-3" href="{{ path('admin_ops_pricing', { event: row.event.id }) }}">Pricing</a>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="admin-empty">Aucun signal critique sur cette fenêtre — ou pas d’événement à venir.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

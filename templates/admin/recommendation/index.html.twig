@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recommandations{% endblock %}
+
+{% block body %}
+    <h1 class="mb-4">Recommandations stratégiques pour {{ event.titre }}</h1>
+    <div class="row g-3">
+        {% for recommendation in recommendations %}
+            <div class="col-lg-6">
+                <div class="surface-card p-4 h-100">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge text-bg-dark">{{ recommendation.code }}</span>
+                        <span class="badge text-bg-{{ recommendation.priority.value == 'HIGH' ? 'danger' : (recommendation.priority.value == 'MEDIUM' ? 'warning' : 'secondary') }}">{{ recommendation.priority.value }}</span>
+                    </div>
+                    <h2 class="h4">{{ recommendation.title }}</h2>
+                    <p class="text-muted mb-0">{{ recommendation.description }}</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

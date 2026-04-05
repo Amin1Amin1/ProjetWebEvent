@@ -1,0 +1,95 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tickets réservés{% endblock %}
+{% block admin_page_title %}Tickets réservés{% endblock %}
+{% block admin_page_subtitle %}Synthèse globale des réservations et du chiffre par événement{% endblock %}
+
+{% block body %}
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="admin-card admin-stat h-100">
+                <div class="admin-stat-icon">▣</div>
+                <div>
+                    <div class="admin-stat-label">Total tickets</div>
+                    <div class="admin-stat-value">{{ stats.total_tickets }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="admin-card admin-stat h-100">
+                <div class="admin-stat-icon">◇</div>
+                <div>
+                    <div class="admin-stat-label">Total réservations</div>
+                    <div class="admin-stat-value">{{ stats.total_reservations }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="admin-card admin-stat h-100">
+                <div class="admin-stat-icon">◎</div>
+                <div>
+                    <div class="admin-stat-label">Événements</div>
+                    <div class="admin-stat-value">{{ stats.total_events }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="admin-card admin-stat h-100">
+                <div class="admin-stat-icon">€</div>
+                <div>
+                    <div class="admin-stat-label">Revenus</div>
+                    <div class="admin-stat-value" style="font-size: clamp(1.35rem, 4vw, 2rem);">{{ stats.total_revenues|number_format(0, ',', ' ') }} €</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card mb-4">
+        <div class="admin-card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <div class="admin-kicker">Export métier</div>
+                <h2 class="admin-card-title mb-0">Fichier comptable / analyse</h2>
+                <p class="admin-card-subtitle mb-0">Téléchargement CSV (UTF-8, séparateur point-virgule) sans stockage serveur.</p>
+            </div>
+            <a class="btn btn-outline-primary" href="{{ path('admin_ops_export_reservations_csv') }}">Tout exporter</a>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <div class="admin-kicker">Détail</div>
+                <h2 class="admin-card-title mb-0">Par événement</h2>
+                <p class="admin-card-subtitle mb-0">Réservations, volume de tickets et montants encaissés</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Événement</th>
+                        <th>Réservations</th>
+                        <th>Tickets</th>
+                        <th>Revenus</th>
+                        <th>Export</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for row in stats.grouped %}
+                    <tr>
+                        <td><span class="fw-semibold">{{ row.eventTitle }}</span></td>
+                        <td>{{ row.totalReservations }}</td>
+                        <td>{{ row.totalTickets }}</td>
+                        <td>{{ row.totalRevenue|number_format(2, ',', ' ') }} €</td>
+                        <td><a class="btn btn-sm btn-outline-secondary" href="{{ path('admin_ops_export_reservations_csv', {event: row.eventId}) }}">CSV</a></td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="admin-empty">Aucune réservation enregistrée.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}

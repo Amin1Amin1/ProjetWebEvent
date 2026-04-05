@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Plannings{% endblock %}
+{% block admin_page_title %}Plannings{% endblock %}
+{% block admin_page_subtitle %}Organisation des sessions et capacites par evenement{% endblock %}
+
+{% block body %}
+    <div class="admin-card">
+        <div class="admin-card-header">
+            <div>
+                <div class="admin-kicker">Sessions</div>
+                <h2 class="admin-card-title">Planning des evenements</h2>
+                {% if filtered_event %}
+                    <p class="admin-card-subtitle mb-0">
+                        Filtre&nbsp;: <strong>{{ filtered_event.titre }}</strong>
+                        — <a href="{{ path('admin_event_show', {id: filtered_event.id}) }}">Fiche evenement</a>
+                        — <a href="{{ path('admin_planning_index') }}">Toutes les sessions</a>
+                    </p>
+                {% endif %}
+            </div>
+            <div class="admin-action-bar">
+                <span class="admin-pill">{{ plannings|length }} sessions</span>
+                <a href="{{ path('admin_planning_new', filtered_event ? {event: filtered_event.id} : {}) }}" class="admin-btn-primary">Ajouter une session</a>
+            </div>
+        </div>
+        {% if plannings is not empty %}
+            <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Evenement</th>
+                            <th>Date</th>
+                            <th>Horaire</th>
+                            <th>Places restantes</th>
+                            <th>Etat</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for planning in plannings %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ planning.evenement.titre }}</div>
+                                    <div class="admin-table-muted">Session #{{ planning.id }}</div>
+                                </td>
+                                <td>{{ planning.dateSession ? planning.dateSession|date('d/m/Y') : '-' }}</td>
+                                <td>{{ planning.heureDebut ? planning.heureDebut|date('H:i') : '--:--' }} - {{ planning.heureFin ? planning.heureFin|date('H:i') : '--:--' }}</td>
+                                <td>{{ planning.placesRestantes }}</td>
+                                <td>
+                                    {% set state_class = 'secondary' %}
+                                    {% if planning.etat in ['Planifie', 'En cours'] %}
+                                        {% set state_class = 'success' %}
+                                    {% elseif planning.etat == 'Termine' %}
+                                        {% set state_class = 'warning' %}
+                                    {% elseif planning.etat == 'Annule' %}
+                                        {% set state_class = 'danger' %}
+                                    {% elseif planning.etat in ['disponible', 'complet'] %}
+                                        {% set state_class = planning.etat == 'disponible' ? 'success' : 'danger' %}
+                                    {% endif %}
+                                    <span class="admin-pill {{ state_class }}">{{ planning.etat ?: 'Non defini' }}</span>
+                                </td>
+                                <td>
+                                    <div class="admin-action-bar">
+                                        <a href="{{ path('admin_event_show', {id: planning.evenement.id}) }}" class="admin-btn-secondary">Evenement</a>
+                                        <a href="{{ path('admin_planning_edit', {id: planning.id}) }}" class="admin-btn-primary">Modifier</a>
+                                        <form method="post" action="{{ path('admin_planning_delete', {id: planning.id}) }}" onsubmit="return confirm('Supprimer cette session ?');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete_planning_' ~ planning.id) }}">
+                                            <button class="admin-btn-danger" type="submit">Supprimer</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="admin-empty">Aucune session trouvee pour le moment.</div>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,300 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Confirmation de réservation{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .tm-confirm-page { max-width: 920px; margin: 0 auto 3rem; }
+        .tm-confirm-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .tm-confirm-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .4rem 1rem;
+            border-radius: 999px;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            background: rgba(43, 122, 120, .12);
+            color: #1d5c59;
+            border: 1px solid rgba(43, 122, 120, .25);
+        }
+        .tm-confirm-title {
+            font-size: clamp(1.75rem, 4vw, 2.25rem);
+            font-weight: 800;
+            letter-spacing: -.02em;
+            color: var(--tm-ink);
+            margin: 1rem 0 .5rem;
+        }
+        .tm-confirm-sub { color: #667085; font-size: 1rem; max-width: 36rem; margin: 0 auto; }
+        .tm-receipt {
+            background: var(--tm-surface);
+            border-radius: 1.35rem;
+            box-shadow: var(--tm-shadow);
+            border: 1px solid rgba(25, 45, 62, .06);
+            overflow: hidden;
+        }
+        .tm-receipt-head {
+            padding: 1.35rem 1.5rem;
+            background: linear-gradient(135deg, #143642 0%, #2b7a78 100%);
+            color: #fff;
+        }
+        .tm-receipt-head h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0;
+            opacity: .95;
+        }
+        .tm-receipt-body { padding: 1.5rem 1.5rem 1.75rem; }
+        .tm-receipt-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+            padding: .65rem 0;
+            border-bottom: 1px solid rgba(25, 45, 62, .08);
+        }
+        .tm-receipt-row:last-of-type { border-bottom: 0; }
+        .tm-receipt-label { color: #667085; font-size: .9rem; }
+        .tm-receipt-value { font-weight: 600; color: var(--tm-ink); text-align: right; }
+        .tm-receipt-total {
+            margin-top: 1rem;
+            padding-top: 1.25rem;
+            border-top: 2px solid rgba(43, 122, 120, .35);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tm-receipt-total span:first-child { font-weight: 700; color: var(--tm-ink); }
+        .tm-receipt-total span:last-child {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #143642;
+        }
+        .tm-gift-section { margin-top: 2rem; }
+        .tm-gift-section h3 {
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #667085;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        .tm-gift-card {
+            display: grid;
+            grid-template-columns: 1fr;
+            border-radius: 1.35rem;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(244, 185, 66, .18);
+            border: 2px solid rgba(244, 185, 66, .55);
+            background: linear-gradient(145deg, #fffef8 0%, #fff 45%);
+        }
+        @media (min-width: 768px) {
+            .tm-gift-card { grid-template-columns: 220px 1fr; }
+        }
+        .tm-gift-visual {
+            position: relative;
+            min-height: 180px;
+            background: linear-gradient(160deg, #2b7a78, #143642);
+        }
+        .tm-gift-visual img {
+            width: 100%;
+            height: 100%;
+            min-height: 180px;
+            object-fit: cover;
+            display: block;
+        }
+        .tm-gift-ribbon {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            padding: .35rem .75rem;
+            border-radius: 999px;
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            background: #f4b942;
+            color: #1a1408;
+            box-shadow: 0 4px 12px rgba(0,0,0,.15);
+        }
+        .tm-gift-body { padding: 1.5rem 1.5rem 1.65rem; }
+        .tm-gift-body h4 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--tm-ink);
+            margin: 0 0 .75rem;
+            line-height: 1.25;
+        }
+        .tm-gift-meta { color: #667085; font-size: .92rem; margin-bottom: 1rem; }
+        .tm-gift-code {
+            display: inline-flex;
+            align-items: center;
+            gap: .5rem;
+            padding: .5rem 1rem;
+            border-radius: .65rem;
+            background: rgba(43, 122, 120, .1);
+            border: 1px dashed rgba(43, 122, 120, .4);
+            font-family: ui-monospace, monospace;
+            font-weight: 700;
+            font-size: .95rem;
+            color: #143642;
+            margin-bottom: 1rem;
+        }
+        .tm-gift-note {
+            font-size: .85rem;
+            color: #667085;
+            margin: 0 0 1rem;
+            line-height: 1.5;
+        }
+        .tm-confirm-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: .75rem;
+            margin-top: 2rem;
+        }
+        .tm-confirm-actions .btn { padding: .65rem 1.35rem; border-radius: 999px; font-weight: 600; }
+        .tm-bonus-hint {
+            margin-top: 1.5rem;
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            background: rgba(255, 193, 7, .1);
+            border: 1px solid rgba(255, 193, 7, .35);
+            color: #856404;
+            font-size: .9rem;
+            text-align: center;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    {% set fallback_image = '/uploads/events/placeholder-event.svg' %}
+
+    <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+        <a class="front-pill-btn ghost" href="{{ path('front_home') }}">Accueil</a>
+        <a class="front-pill-btn ghost" href="{{ path('front_event_index') }}">Événements</a>
+    </div>
+
+    <div class="tm-confirm-page">
+        <header class="tm-confirm-header">
+            <span class="tm-confirm-badge">Paiement enregistré</span>
+            <h1 class="tm-confirm-title">Merci pour votre achat</h1>
+            <p class="tm-confirm-sub">Votre réservation est confirmée. Conservez votre code billet : il pourra être demandé à l’entrée.</p>
+        </header>
+
+        <div class="tm-receipt">
+            <div class="tm-receipt-head">
+                <h2>Récapitulatif de commande</h2>
+            </div>
+            <div class="tm-receipt-body">
+                <div class="tm-receipt-row">
+                    <span class="tm-receipt-label">Événement</span>
+                    <span class="tm-receipt-value">{{ reservation.evenement.titre }}</span>
+                </div>
+                <div class="tm-receipt-row">
+                    <span class="tm-receipt-label">Date de session</span>
+                    <span class="tm-receipt-value">{{ reservation.dateSessionChoisie ? reservation.dateSessionChoisie|date('d/m/Y') : '—' }}</span>
+                </div>
+                <div class="tm-receipt-row">
+                    <span class="tm-receipt-label">Code billet</span>
+                    <span class="tm-receipt-value" style="font-family: ui-monospace, monospace;">{{ reservation.codeTicket }}</span>
+                </div>
+                <div class="tm-receipt-row">
+                    <span class="tm-receipt-label">Quantité</span>
+                    <span class="tm-receipt-value">{{ reservation.quantite }} billet(s)</span>
+                </div>
+                <div class="tm-receipt-total">
+                    <span>Total payé</span>
+                    <span>{{ reservation.totalPaye|number_format(2, ',', ' ') }}&nbsp;€</span>
+                </div>
+            </div>
+        </div>
+
+        {% if bonus_reservation %}
+            {% set be = bonus_reservation.evenement %}
+            {% set image_value = be.image %}
+            {% set gift_image = fallback_image %}
+            {% if image_value %}
+                {% if image_value starts with 'http://' or image_value starts with 'https://' %}
+                    {% set gift_image = image_value %}
+                {% elseif image_value starts with 'event_photos/' %}
+                    {% set gift_image = '/' ~ image_value %}
+                {% elseif '\\' not in image_value and ':' not in image_value %}
+                    {% set gift_image = '/uploads/events/' ~ image_value %}
+                {% endif %}
+            {% endif %}
+
+            <section class="tm-gift-section" aria-labelledby="gift-heading">
+                <h3 id="gift-heading">Événement offert — achat &gt; 200&nbsp;€</h3>
+                <div class="tm-gift-card">
+                    <div class="tm-gift-visual">
+                        <span class="tm-gift-ribbon">Gratuit · Choisi pour vous</span>
+                        <img src="{{ gift_image }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ fallback_image }}';">
+                    </div>
+                    <div class="tm-gift-body">
+                        <h4>{{ be.titre }}</h4>
+                        <p class="tm-gift-meta">
+                            Date : <strong>{{ bonus_reservation.dateSessionChoisie ? bonus_reservation.dateSessionChoisie|date('d/m/Y') : '—' }}</strong>
+                            · {{ be.categorie ?: 'Expérience' }}
+                        </p>
+                        <div class="tm-gift-code" aria-label="Code billet offert">{{ bonus_reservation.codeTicket }}</div>
+                        <p class="tm-gift-note">Nous avons <strong>sélectionné automatiquement</strong> cet événement parmi les offres disponibles (priorité aux expériences palier&nbsp;T1 lorsqu’il en reste). Billet à 0&nbsp;€ — gardez ce code pour l’entrée.</p>
+                        <a class="btn btn-outline-primary btn-sm rounded-pill" href="{{ path('front_event_show', {id: be.id}) }}">Voir la fiche de l’événement offert</a>
+                    </div>
+                </div>
+            </section>
+        {% elseif eligible_bonus_no_stock %}
+            <p class="tm-bonus-hint mb-0">
+                Votre commande dépasse 200&nbsp;€ : un événement offert aurait dû être attribué automatiquement, mais aucun autre événement n’avait de places libres au moment du paiement (vous aviez peut‑être réservé le seul créneau disponible). Contactez-nous si besoin.
+            </p>
+        {% endif %}
+
+        <div class="tm-confirm-actions">
+            <a class="btn btn-primary" href="{{ path('front_event_show', {id: reservation.evenement.id}) }}">Retour à l’événement</a>
+            <a class="btn btn-outline-secondary" href="{{ path('front_home') }}">Accueil</a>
+        </div>
+    </div>
+
+    <div class="modal fade" id="reservationConfirmModal" tabindex="-1" aria-labelledby="reservationConfirmModalLabel" aria-hidden="true" data-bs-autoshow="1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 1.25rem; overflow: hidden;">
+                <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg, #143642 0%, #2b7a78 100%);">
+                    <h2 class="modal-title fs-5" id="reservationConfirmModalLabel">Réservation confirmée</h2>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body pt-3 text-start">
+                    <p class="text-muted small text-uppercase mb-2 fw-semibold" style="letter-spacing: .08em;">Commande principale</p>
+                    <p class="mb-1 fw-semibold">{{ reservation.evenement.titre }}</p>
+                    <p class="mb-1 small text-muted">Session : {{ reservation.dateSessionChoisie ? reservation.dateSessionChoisie|date('d/m/Y') : '—' }}</p>
+                    <p class="mb-1 small"><span class="text-muted">Code</span> <strong class="font-monospace">{{ reservation.codeTicket }}</strong></p>
+                    <p class="mb-0 small">{{ reservation.quantite }} billet(s) · <strong>{{ reservation.totalPaye|number_format(2, ',', ' ') }} €</strong></p>
+                    {% if bonus_reservation %}
+                        <hr class="my-3">
+                        <p class="small fw-bold text-uppercase mb-2" style="letter-spacing: .06em; color: #b8860b;">Offert — choisi pour vous (&gt; 200 €)</p>
+                        <p class="mb-1 fw-semibold">{{ bonus_reservation.evenement.titre }}</p>
+                        <p class="mb-0 small text-muted font-monospace">{{ bonus_reservation.codeTicket }} · 0,00 €</p>
+                    {% endif %}
+                </div>
+                <div class="modal-footer border-0 bg-light">
+                    <button type="button" class="btn btn-primary rounded-pill px-4" data-bs-dismiss="modal">J’ai compris</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var el = document.getElementById('reservationConfirmModal');
+            if (el && el.getAttribute('data-bs-autoshow') === '1' && typeof bootstrap !== 'undefined') {
+                new bootstrap.Modal(el).show();
+            }
+        })();
+    </script>
+{% endblock %}

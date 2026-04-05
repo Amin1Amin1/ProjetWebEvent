@@ -1,0 +1,412 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ detail.event.titre }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .tm-event-show { max-width: 1180px; margin: 0 auto; }
+        .tm-event-kicker {
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            color: #667085;
+            margin-bottom: .35rem;
+        }
+        .tm-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: .75rem;
+        }
+        @media (min-width: 400px) {
+            .tm-stat-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .tm-stat-tile {
+            padding: 1rem 1.1rem;
+            border-radius: 1rem;
+            background: rgba(20, 54, 66, .04);
+            border: 1px solid rgba(29, 38, 48, .08);
+        }
+        .tm-stat-tile-label {
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #8b939e;
+            margin-bottom: .35rem;
+        }
+        .tm-stat-tile-value {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--tm-ink);
+            letter-spacing: -.02em;
+            line-height: 1.2;
+        }
+        .tm-stat-tile-hint {
+            font-size: .72rem;
+            color: #8b939e;
+            margin-top: .25rem;
+            line-height: 1.35;
+        }
+        .tm-section-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--tm-ink);
+            margin: 0 0 .35rem;
+            letter-spacing: -.02em;
+        }
+        .tm-section-lead {
+            font-size: .9rem;
+            color: #667085;
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+        .tm-session-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .tm-session-card {
+            border-radius: 1.1rem;
+            border: 1px solid rgba(29, 38, 48, .1);
+            background: var(--tm-surface);
+            box-shadow: 0 8px 28px rgba(25, 45, 62, .06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .tm-session-card-head {
+            padding: .85rem 1.1rem;
+            background: linear-gradient(135deg, rgba(20, 54, 66, .08), rgba(43, 122, 120, .06));
+            border-bottom: 1px solid rgba(29, 38, 48, .06);
+        }
+        .tm-session-date {
+            font-size: .95rem;
+            font-weight: 800;
+            color: var(--tm-ink);
+        }
+        .tm-session-time {
+            font-size: .85rem;
+            color: #667085;
+            margin-top: .2rem;
+        }
+        .tm-session-card-body {
+            padding: 1rem 1.1rem 1.15rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: .65rem;
+        }
+        .tm-session-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            align-items: center;
+        }
+        .tm-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: .28rem .65rem;
+            border-radius: 999px;
+            font-size: .72rem;
+            font-weight: 700;
+        }
+        .tm-pill--ok { background: rgba(34, 197, 94, .14); color: #166534; }
+        .tm-pill--low { background: rgba(245, 158, 11, .18); color: #92400e; }
+        .tm-pill--none { background: rgba(239, 68, 68, .12); color: #991b1b; }
+        .tm-pill--muted { background: rgba(100, 116, 139, .12); color: #475569; }
+        .tm-pill--state { background: rgba(20, 54, 66, .1); color: #143642; }
+        .tm-session-daynote {
+            font-size: .78rem;
+            color: #8b939e;
+            line-height: 1.45;
+            padding-top: .35rem;
+            border-top: 1px dashed rgba(29, 38, 48, .1);
+        }
+        .tm-promo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+        .tm-promo-card {
+            border-radius: 1.1rem;
+            border: 1px solid rgba(29, 38, 48, .1);
+            padding: 1.15rem 1.25rem;
+            background: var(--tm-surface);
+            position: relative;
+            overflow: hidden;
+        }
+        .tm-promo-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff4f8b, #f4b942);
+        }
+        .tm-promo-pct {
+            font-size: 1.75rem;
+            font-weight: 800;
+            letter-spacing: -.03em;
+            background: linear-gradient(90deg, #ff4f8b, #ff6d4d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1;
+            margin-bottom: .5rem;
+        }
+        .tm-promo-dates {
+            font-size: .88rem;
+            color: #667085;
+            margin-bottom: .75rem;
+        }
+        .tm-promo-empty {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border-radius: 1.1rem;
+            border: 1px dashed rgba(29, 38, 48, .15);
+            color: #8b939e;
+            font-size: .9rem;
+        }
+        .tm-cta-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .65rem;
+            margin-top: 1.25rem;
+        }
+        .tm-offer-hint {
+            margin-top: 1rem;
+            padding: .75rem 1rem;
+            border-radius: .85rem;
+            font-size: .8rem;
+            line-height: 1.45;
+            background: rgba(34, 197, 94, .08);
+            border: 1px solid rgba(34, 197, 94, .2);
+            color: #166534;
+        }
+        .tm-similar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+        .tm-similar-card {
+            border-radius: 1.05rem;
+            border: 1px solid rgba(29, 38, 48, .1);
+            background: var(--tm-surface);
+            padding: 1rem 1.1rem;
+            box-shadow: 0 8px 24px rgba(25, 45, 62, .05);
+            display: flex;
+            flex-direction: column;
+            gap: .5rem;
+        }
+        .tm-similar-card h3 {
+            font-size: .98rem;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -.02em;
+            line-height: 1.25;
+        }
+        .tm-similar-meta {
+            font-size: .82rem;
+            color: #667085;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    {% set event = detail.event %}
+
+    <div class="d-flex flex-wrap justify-content-end gap-2 mb-3">
+        <a class="front-pill-btn ghost" href="{{ path('front_home') }}">Accueil</a>
+        <a class="front-pill-btn ghost" href="{{ path('front_event_index') }}">Tous les événements</a>
+    </div>
+
+    <div class="tm-event-show">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="surface-card overflow-hidden" style="border-radius:1.15rem;">
+                    {% set fallback_image = '/uploads/events/placeholder-event.svg' %}
+                    {% set image_value = event.image %}
+                    {% set image_url = fallback_image %}
+                    {% if image_value %}
+                        {% if image_value starts with 'http://' or image_value starts with 'https://' %}
+                            {% set image_url = image_value %}
+                        {% elseif image_value starts with 'event_photos/' %}
+                            {% set image_url = '/' ~ image_value %}
+                        {% elseif '\\' not in image_value and ':' not in image_value %}
+                            {% set image_url = '/uploads/events/' ~ image_value %}
+                        {% endif %}
+                    {% endif %}
+                    <img src="{{ image_url }}" class="w-100" style="height:min(380px,55vw);object-fit:cover;" alt="{{ event.titre }}" onerror="this.onerror=null;this.src='{{ fallback_image }}';">
+                    <div class="p-4 p-lg-5">
+                        <p class="tm-event-kicker mb-2">{{ event.categorie ?: 'Expérience' }}</p>
+                        <h1 class="display-6 fw-bold mb-3" style="letter-spacing:-.02em;">{{ event.titre }}</h1>
+                        <p class="text-muted mb-0" style="line-height:1.65;font-size:1.02rem;">{{ event.description }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="surface-card p-4 p-lg-4 mb-4" style="border-radius:1.15rem;">
+                    <h2 class="tm-section-title">En bref</h2>
+                    <p class="tm-section-lead mb-3">Chiffres agrégés pour cet événement. Le détail par créneau figure ci-dessous.</p>
+                    <div class="tm-stat-grid">
+                        <div class="tm-stat-tile">
+                            <div class="tm-stat-tile-label">Date de référence</div>
+                            <div class="tm-stat-tile-value">{{ event.dateEvenement|date('d/m/Y') }}</div>
+                            <div class="tm-stat-tile-hint">Heure indicative {{ event.heure|date('H:i') }}</div>
+                        </div>
+                        <div class="tm-stat-tile">
+                            <div class="tm-stat-tile-label">Tarif public</div>
+                            <div class="tm-stat-tile-value">{{ event.prix|number_format(2, ',', ' ') }} €</div>
+                            <div class="tm-stat-tile-hint">Par place, avant promo</div>
+                        </div>
+                        <div class="tm-stat-tile">
+                            <div class="tm-stat-tile-label">Places bookables</div>
+                            <div class="tm-stat-tile-value">{{ detail.remaining }}</div>
+                            <div class="tm-stat-tile-hint">Reste sur les sessions actives</div>
+                        </div>
+                        <div class="tm-stat-tile">
+                            <div class="tm-stat-tile-label">Billets vendus</div>
+                            <div class="tm-stat-tile-value">{% if detail.ticket_metrics %}{{ detail.ticket_metrics.ticketsSold }}{% else %}—{% endif %}</div>
+                            <div class="tm-stat-tile-hint">{% if detail.ticket_metrics %}Capacité estimée {{ detail.ticket_metrics.impliedCapacity }} places{% else %}Synthèse indisponible{% endif %}</div>
+                        </div>
+                    </div>
+                    {% if detail.best_promotion %}
+                        <div class="alert alert-success border-0 mt-3 mb-0 py-2 px-3" style="border-radius:.85rem;font-size:.88rem;">
+                            <strong>Promo en cours</strong> : −{{ detail.best_promotion.reductionPourcentage }} % valable du {{ detail.best_promotion.dateDebut|date('d/m/Y') }} au {{ detail.best_promotion.dateFin|date('d/m/Y') }}.
+                        </div>
+                    {% endif %}
+                    <div class="tm-cta-strip">
+                        <a class="btn btn-primary rounded-pill px-4" href="{{ path('front_reservation_new', {id: event.id}) }}">Réserver</a>
+                    </div>
+                    <p class="tm-offer-hint mb-0">Commande supérieure à <strong>200&nbsp;€</strong> : un <strong>second événement</strong> vous est offert automatiquement (sélection parmi les offres disponibles).</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="mt-4 pt-2" aria-labelledby="sessions-heading">
+            <h2 class="tm-section-title" id="sessions-heading">Créneaux &amp; disponibilité</h2>
+            <p class="tm-section-lead">Toutes les sessions planifiées. Chaque carte indique les horaires, le statut et le nombre de places encore disponibles sur ce créneau.</p>
+
+            {% if event.planningEvents|length > 0 %}
+                {% set breakdownPrinted = {} %}
+                <div class="tm-session-grid">
+                    {% for session in event.planningEvents %}
+                        {% set sk = session.dateSession ? session.dateSession|date('Y-m-d') : '' %}
+                        {% set br = sk and detail.session_breakdown[sk] is defined ? detail.session_breakdown[sk] : null %}
+                        {% set showDayBreakdown = br and attribute(breakdownPrinted, sk) is not defined %}
+                        {% if showDayBreakdown %}
+                            {% set breakdownPrinted = breakdownPrinted|merge({ (sk): true }) %}
+                        {% endif %}
+                        {% set places = session.placesRestantes %}
+                        {% set etatRaw = session.etat|default('') %}
+                        {% set etatUp = etatRaw|upper %}
+                        {% set isAnnule = 'ANNULE' in etatUp or 'ANNUL' in etatUp %}
+                        <article class="tm-session-card">
+                            <div class="tm-session-card-head">
+                                <div class="tm-session-date">
+                                    {% if session.dateSession %}
+                                        {{ session.dateSession|date('d/m/Y') }}
+                                    {% else %}
+                                        Date à confirmer
+                                    {% endif %}
+                                </div>
+                                <div class="tm-session-time">
+                                    {{ session.heureDebut|date('H:i') }} – {{ session.heureFin|date('H:i') }}
+                                </div>
+                            </div>
+                            <div class="tm-session-card-body">
+                                <div class="tm-session-meta">
+                                    {% if isAnnule %}
+                                        <span class="tm-pill tm-pill--none">Créneau annulé</span>
+                                    {% elseif places > 10 %}
+                                        <span class="tm-pill tm-pill--ok">{{ places }} places libres</span>
+                                    {% elseif places > 0 %}
+                                        <span class="tm-pill tm-pill--low">Plus que {{ places }} place(s)</span>
+                                    {% else %}
+                                        <span class="tm-pill tm-pill--none">Complet</span>
+                                    {% endif %}
+                                    <span class="tm-pill tm-pill--state">{{ etatRaw ?: 'Planifié' }}</span>
+                                </div>
+                                {% if showDayBreakdown %}
+                                    <p class="tm-session-daynote mb-0">
+                                        <strong>Synthèse de la journée</strong> (tous les créneaux de cette date) : {{ br.sold_for_date }} billet(s) déjà vendus,
+                                        {{ br.planning_remaining }} place(s) encore au planning,
+                                        capacité indicative {{ br.implied_capacity }} places.
+                                    </p>
+                                {% endif %}
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="tm-promo-empty">Aucune session n’est encore publiée pour cet événement.</div>
+            {% endif %}
+        </section>
+
+        {% if detail.similar_events|length > 0 %}
+        <section class="mt-5 pt-1" aria-labelledby="similar-heading">
+            <h2 class="tm-section-title" id="similar-heading">Événements similaires</h2>
+            <p class="tm-section-lead">Suggestions catalogue : même univers tarifaire et catégorie proche, sans critère de disponibilité temps réel.</p>
+            <div class="tm-similar-grid">
+                {% for ev in detail.similar_events %}
+                    <article class="tm-similar-card">
+                        <h3>{{ ev.titre }}</h3>
+                        <div class="tm-similar-meta">
+                            {{ ev.categorie ?: 'Expérience' }} · {{ ev.prix|number_format(2, ',', ' ') }} € · {{ ev.dateEvenement|date('d/m/Y') }}
+                        </div>
+                        <a class="btn btn-outline-primary btn-sm rounded-pill align-self-start mt-1" href="{{ path('front_event_show', {id: ev.id}) }}">Voir la fiche</a>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <section class="mt-5 pt-1" aria-labelledby="promos-heading">
+            <h2 class="tm-section-title" id="promos-heading">Offres promotionnelles</h2>
+            <p class="tm-section-lead">Liste de toutes les campagnes tarifaires rattachées à cet événement. Seules les périodes actives réduisent le prix à la réservation.</p>
+
+            {% set promos = event.promotions %}
+            {% if promos|length > 0 %}
+                <div class="tm-promo-grid">
+                    {% for promo in promos %}
+                        {% set today = 'now'|date('Y-m-d') %}
+                        {% set d0 = promo.dateDebut|date('Y-m-d') %}
+                        {% set d1 = promo.dateFin|date('Y-m-d') %}
+                        {% if today >= d0 and today <= d1 %}
+                            {% set promoStat = 'active' %}
+                            {% set promoLabel = 'En cours' %}
+                            {% set promoClass = 'tm-pill--ok' %}
+                        {% elseif today < d0 %}
+                            {% set promoStat = 'future' %}
+                            {% set promoLabel = 'À venir' %}
+                            {% set promoClass = 'tm-pill--low' %}
+                        {% else %}
+                            {% set promoStat = 'past' %}
+                            {% set promoLabel = 'Terminée' %}
+                            {% set promoClass = 'tm-pill--muted' %}
+                        {% endif %}
+                        <article class="tm-promo-card">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <div class="tm-promo-pct mb-0">−{{ promo.reductionPourcentage }}%</div>
+                                <span class="tm-pill {{ promoClass }}">{{ promoLabel }}</span>
+                            </div>
+                            <p class="tm-promo-dates mb-0">
+                                Du <strong>{{ promo.dateDebut|date('d/m/Y') }}</strong> au <strong>{{ promo.dateFin|date('d/m/Y') }}</strong>
+                            </p>
+                            {% if promoStat == 'active' %}
+                                <p class="small text-success mb-0 fw-semibold">Cette réduction s’applique automatiquement aux réservations éligibles.</p>
+                            {% elseif promoStat == 'future' %}
+                                <p class="small text-muted mb-0">La promotion sera activée à la date de début.</p>
+                            {% else %}
+                                <p class="small text-muted mb-0">Période expirée — tarif catalogue pour les nouvelles réservations.</p>
+                            {% endif %}
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="tm-promo-empty">Aucune promotion n’est configurée pour cet événement pour le moment.</div>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}
